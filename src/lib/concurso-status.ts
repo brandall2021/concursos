@@ -1,13 +1,14 @@
 export type ConcursoEstado = 'proximo' | 'activo' | 'cerrado'
 
-export type Cargo = 'Titular' | 'Asociado' | 'Adjunto'
+export type Cargo = 'Titular' | 'Asociado' | 'Adjunto' | 'JTP'
 
-export const CARGOS: Cargo[] = ['Titular', 'Asociado', 'Adjunto']
+export const CARGOS: Cargo[] = ['Titular', 'Asociado', 'Adjunto', 'JTP']
 
 export const CARGO_LABELS: Record<string, string> = {
   Titular: 'Profesor Titular',
   Asociado: 'Profesor Asociado',
   Adjunto: 'Profesor Adjunto',
+  JTP: 'Jefe de Trabajos Prácticos',
 }
 
 // `now` es opcional para que las reglas se puedan probar con una fecha fija; quien llama desde la

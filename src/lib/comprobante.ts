@@ -85,7 +85,7 @@ export async function generarComprobantePdf(
 
     doc.fontSize(20).font('Helvetica-Bold').text('Comprobante de Inscripción', { align: 'center' })
     doc.moveDown(0.3)
-    doc.fontSize(11).font('Helvetica').text('Concursos Docentes — Titulares, Asociados y Adjuntos', { align: 'center' })
+    doc.fontSize(11).font('Helvetica').text('Concursos Docentes — Titulares, Asociados, Adjuntos y JTP', { align: 'center' })
     doc.moveDown(0.8)
     doc.moveTo(60, doc.y).lineTo(535, doc.y).stroke()
     doc.moveDown()

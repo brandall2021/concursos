@@ -90,7 +90,7 @@ export default async function InscripcionPage({ params }: { params: Promise<{ co
               <div className="mt-6 space-y-3 rounded-md border border-gray-200 bg-white p-5 text-sm leading-6 text-gray-600 shadow-sm">
                 <p>
                   El presente formulario tiene por objeto formalizar la inscripción a los concursos docentes para cargos de
-                  Profesores Titulares, Asociados y Adjuntos de la Universidad Nacional de Tucumán, conforme al Reglamento
+                  Profesores Titulares, Asociados, Adjuntos y Jefes de Trabajos Prácticos de la Universidad Nacional de Tucumán, conforme al Reglamento
                   General de Concursos Docentes vigente (Resolución N°: RES - DGAC - 10801 / 2026).
                 </p>
                 <p>

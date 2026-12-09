@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: 'Inscripción a Concursos Docentes | FACE UNT',
   description:
-    'Formulario Único de Inscripción Digital a Concursos de Docentes para las categorías de Profesores Titulares, Asociados y Adjuntos - Universidad Nacional de Tucumán',
+    'Formulario Único de Inscripción Digital a Concursos de Docentes para las categorías de Profesores Titulares, Asociados, Adjuntos y Jefes de Trabajos Prácticos - Universidad Nacional de Tucumán',
   icons: {
     icon: '/face.png',
     apple: '/face.png',

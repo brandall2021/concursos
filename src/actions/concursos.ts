@@ -65,7 +65,7 @@ function parsear(formData: FormData): DatosConcurso | { error: string } {
   }
 
   if (!CARGOS.includes(cargo as (typeof CARGOS)[number])) {
-    return { error: 'El cargo debe ser Titular, Asociado o Adjunto' }
+    return { error: 'El cargo debe ser Titular, Asociado, Adjunto o Jefe de Trabajos Prácticos' }
   }
 
   const fechaApertura = parsearFechaHoraArg(String(formData.get('fechaApertura')))

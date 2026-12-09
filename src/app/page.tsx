@@ -62,8 +62,8 @@ export default async function HomePage() {
               Formulario Único de Inscripción Digital a Concursos de Docentes
             </h1>
             <p className="mt-3 text-base leading-7 text-gray-600">
-              Inscripción a concursos docentes para las categorías de Profesores Titulares, Asociados y Adjuntos,
-              conforme al Reglamento General de Concursos Docentes vigente (Resolución N°: RES - DGAC - 10801 / 2026).
+              Inscripción a concursos docentes para las categorías de Profesores Titulares, Asociados, Adjuntos y
+              Jefes de Trabajos Prácticos, conforme al Reglamento General de Concursos Docentes vigente (Resolución N°: RES - DGAC - 10801 / 2026).
             </p>
           </div>
           <div className="rounded-md border border-gray-200 bg-slate-50 px-5 py-4">

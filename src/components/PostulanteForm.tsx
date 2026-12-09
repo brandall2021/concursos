@@ -97,7 +97,7 @@ export function PostulanteForm({ concursoId }: { concursoId: string }) {
           name="cv"
           maxBytes={LIMITE_CV}
           required
-          ayuda="Ver Modelo de Curriculum en Anexo II de la Resolución N°: RES - DGAC - 10801 / 2026 del Reglamento General de Concursos Docentes para las Categorías de Profesores Titulares, Asociados y Adjuntos, de la Universidad Nacional de Tucumán."
+          ayuda="Ver Modelo de Curriculum en Anexo II de la Resolución N°: RES - DGAC - 10801 / 2026 del Reglamento General de Concursos Docentes para las Categorías de Profesores Titulares, Asociados, Adjuntos y Jefes de Trabajos Prácticos, de la Universidad Nacional de Tucumán."
         />
         <FileInput
           label="Documentación respaldatoria de los antecedentes"
