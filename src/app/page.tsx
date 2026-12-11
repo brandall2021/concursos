@@ -63,7 +63,7 @@ export default async function HomePage() {
             </h1>
             <p className="mt-3 text-base leading-7 text-gray-600">
               Inscripción a concursos docentes para las categorías de Profesores Titulares, Asociados, Adjuntos y
-              Jefes de Trabajos Prácticos, conforme al Reglamento General de Concursos Docentes vigente (Resolución N°: RES - DGAC - 10801 / 2026).
+              Jefes de Trabajos Prácticos, conforme a la normativa aplicable a cada categoría.
             </p>
           </div>
           <div className="rounded-md border border-gray-200 bg-slate-50 px-5 py-4">
@@ -78,7 +78,9 @@ export default async function HomePage() {
           <aside className="lg:sticky lg:top-6">
             <div className="rounded-md border border-gray-200 bg-white p-4 shadow-sm">
               <p className="text-xs font-semibold uppercase tracking-wide text-face-red">Normativa</p>
-              <h2 className="mt-1 text-sm font-bold text-face-blue">Reglamento General de Concursos Docentes</h2>
+              <h2 className="mt-1 text-sm font-bold text-face-blue">
+                Reglamento General de Concursos Docentes: Profesores Titulares, Asociados y Adjuntos
+              </h2>
               <p className="mt-1 text-xs text-gray-500">Resolución N°: RES - DGAC - 10801 / 2026</p>
               <a
                 href="https://www.fbqf.unt.edu.ar/pdf/RESOLUCIONES/RESOL.%20UNT/UNT%20RES%20-%20DGAC%20-%2010801%20-%202026%20HCS%20APRUEBA%20EL%20REGLAMENTO%20GENERAL%20DE%20CONCURSOS%20DOCENTES%20PARA%20LAS%20CATEGORIAS%20PROF.%20TITULARES,%20ASOCIADOS%20Y%20ADJUNTOS%20DE%20LA%20UNT.%20DEROGA%20RES..pdf"
@@ -86,9 +88,23 @@ export default async function HomePage() {
                 rel="noopener noreferrer"
                 className="mt-3 inline-flex text-sm font-semibold text-face-red hover:underline"
               >
-                Ver Reglamento →
+                Ver reglamento de profesores (PDF) →
               </a>
-              <p className="mt-2 text-xs text-gray-500">Se abre en una nueva pestaña.</p>
+              <div className="mt-4 border-t border-gray-200 pt-4">
+                <h2 className="text-sm font-bold text-face-blue">
+                  Reglamento General para Concurso de Docentes Auxiliares de la UNT
+                </h2>
+                <p className="mt-1 text-xs text-gray-500">Resolución N°: RES - DGAC - 19470 / 2026</p>
+                <a
+                  href="/reglamento-concursos-docentes-auxiliares-19470-2026.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex text-sm font-semibold text-face-red hover:underline"
+                >
+                  Ver reglamento de auxiliares (PDF) →
+                </a>
+              </div>
+              <p className="mt-2 text-xs text-gray-500">Los PDF se abren en una nueva pestaña.</p>
             </div>
           </aside>
 
