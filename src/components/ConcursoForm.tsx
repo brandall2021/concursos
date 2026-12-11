@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Input } from './ui/Input'
 import { Select } from './ui/Select'
 import { Button } from './ui/Button'
@@ -28,17 +28,29 @@ interface ConcursoFormProps {
 export function ConcursoForm({ action, defaultValues, resolucionActual }: ConcursoFormProps) {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
+  const [demorado, setDemorado] = useState(false)
+
+  useEffect(() => {
+    if (!pending) return
+    const aviso = window.setTimeout(() => setDemorado(true), 15000)
+    return () => window.clearTimeout(aviso)
+  }, [pending])
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setPending(true)
     setError(null)
-    const formData = new FormData(e.currentTarget)
-    const result = await action(formData)
-    if (result && 'error' in result) {
-      setError(result.error)
+    setDemorado(false)
+    try {
+      const result = await action(new FormData(e.currentTarget))
+      if (result && 'error' in result) {
+        setError(result.error)
+      }
+    } catch {
+      setError('No se pudo confirmar el guardado. Revisá el listado de concursos antes de volver a guardar.')
+    } finally {
+      setPending(false)
     }
-    setPending(false)
   }
 
   return (
@@ -124,8 +136,13 @@ export function ConcursoForm({ action, defaultValues, resolucionActual }: Concur
         )}
       </div>
       {error && (
-        <p className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
+        <p role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700">
           {error}
+        </p>
+      )}
+      {pending && demorado && (
+        <p role="status" className="text-sm text-gray-600">
+          El servidor está demorando en responder. Si salís del formulario, revisá el listado antes de volver a guardar.
         </p>
       )}
       <div className="flex justify-end">

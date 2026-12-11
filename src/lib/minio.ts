@@ -64,18 +64,20 @@ async function clienteS3(cfg: Config): Promise<S3Client> {
       region: cfg.region,
       // MinIO requiere estilo por path: http://endpoint/bucket/clave
       forcePathStyle: true,
+      requestHandler: { connectionTimeout: 3000, socketTimeout: 15000 },
       credentials: {
         accessKeyId: cfg.accessKeyId,
         secretAccessKey: cfg.secretAccessKey,
       },
     })
     try {
-      await candidato.send(new ListBucketsCommand({}))
+      const abortSignal = AbortSignal.timeout(10000)
+      await candidato.send(new ListBucketsCommand({}), { abortSignal })
       // El bucket se crea solo la primera vez: así el deploy no depende de un paso manual.
       try {
-        await candidato.send(new HeadBucketCommand({ Bucket: cfg.bucket }))
+        await candidato.send(new HeadBucketCommand({ Bucket: cfg.bucket }), { abortSignal })
       } catch {
-        await candidato.send(new CreateBucketCommand({ Bucket: cfg.bucket }))
+        await candidato.send(new CreateBucketCommand({ Bucket: cfg.bucket }), { abortSignal })
         console.log(`[minio] Bucket "${cfg.bucket}" creado.`)
       }
       cliente = candidato
@@ -83,6 +85,7 @@ async function clienteS3(cfg: Config): Promise<S3Client> {
       endpointActivo = endpoint
       return candidato
     } catch (error) {
+      candidato.destroy()
       ultimoError = error
       console.warn(`[minio] Endpoint ${endpoint} no disponible:`, error instanceof Error ? error.message : error)
     }

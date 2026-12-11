@@ -21,15 +21,18 @@ export function ObservacionEditor({
   async function guardar() {
     setGuardando(true)
     setError(null)
-    const resultado = await actualizarObservacion(postulanteId, texto)
-    setGuardando(false)
-
-    if (!resultado.success) {
-      setError(resultado.error)
-      return
+    try {
+      const resultado = await actualizarObservacion(postulanteId, texto)
+      if (!resultado.success) {
+        setError(resultado.error)
+        return
+      }
+      setEditando(false)
+    } catch {
+      setError('No se pudo confirmar el guardado de la observación.')
+    } finally {
+      setGuardando(false)
     }
-
-    setEditando(false)
   }
 
   if (!editando) {
@@ -68,7 +71,7 @@ export function ObservacionEditor({
         {texto.trim().length}/{LARGO_MAX}
       </p>
       {error && (
-        <p className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+        <p role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
           {error}
         </p>
       )}

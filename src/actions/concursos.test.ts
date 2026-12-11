@@ -107,7 +107,7 @@ describe('createConcurso', () => {
   it('no deja el llamado creado si el PDF no se pudo escribir', async () => {
     mockGuardarPdf.mockRejectedValueOnce(new Error('disco lleno'))
     const resultado = await createConcurso(makeFormData({ resolucion: pdf() }))
-    expect(resultado).toEqual({ error: expect.stringContaining('UPLOAD_DIR') })
+    expect(resultado).toEqual({ error: expect.stringContaining('No se pudo guardar el PDF') })
     expect(mockDelete).toHaveBeenCalledWith({ where: { id: 'con-1' } })
     expect(mockUpdate).not.toHaveBeenCalled()
   })

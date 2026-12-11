@@ -107,7 +107,7 @@ async function reemplazarResolucion(
     await guardarPdf(nuevaRuta, archivo)
   } catch (error) {
     console.error(`[resolucion] No se pudo escribir "${nuevaRuta}" del concurso ${concursoId}:`, error)
-    return 'No se pudo guardar la Resolución en el servidor. Revisá el volumen de UPLOAD_DIR.'
+    return 'No se pudo guardar el PDF de la resolución. Revisá el almacenamiento de archivos del servidor.'
   }
 
   try {
