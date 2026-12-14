@@ -103,6 +103,14 @@ export default async function HomePage() {
                 >
                   Ver reglamento de auxiliares (PDF) →
                 </a>
+                <a
+                  href="/Formulario Inscripcion JTP.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex text-sm font-semibold text-face-red hover:underline"
+                >
+                  Descargar Formulario de Inscripción JTP →
+                </a>
               </div>
               <p className="mt-2 text-xs text-gray-500">Los PDF se abren en una nueva pestaña.</p>
             </div>
