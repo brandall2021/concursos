@@ -88,7 +88,7 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex flex-wrap gap-1.5">
-                        {CAMPOS.map((campo) => (
+                     {CAMPOS.map((campo) => (
                           <DocumentoUpload
                             key={campo}
                             postulanteId={postulante.id}
@@ -96,7 +96,15 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
                             label={CAMPOS_LABEL[campo]}
                             href={`/api/admin/postulantes/${postulante.id}/documentos/${campo}`}
                           />
-                        ))}
+                         ))}
+                        {concurso.cargo === 'JTP' && (
+                          <DocumentoUpload
+                            postulanteId={postulante.id}
+                            campo="formularioJtp"
+                            label="JTP"
+                            href={`/api/admin/postulantes/${postulante.id}/documentos/formularioJtp`}
+                          />
+                        )}
                       </div>
                     </td>
                   </tr>

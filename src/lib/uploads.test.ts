@@ -1,6 +1,12 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import path from 'node:path'
-import { validarPdf, formatearBytes, resolverArchivo, LIMITES } from './uploads'
+import {
+  validarPdf,
+  formatearBytes,
+  resolverArchivo,
+  LIMITES,
+  LIMITE_FORMULARIO_JTP,
+} from './uploads'
 
 function fakeFile(name: string, type: string, size: number): File {
   return { name, type, size, slice: () => ({ arrayBuffer: async () => new TextEncoder().encode('%PDF-1.4').buffer }) } as unknown as File
@@ -40,6 +46,12 @@ describe('validarPdf', () => {
 
   it('accepts cv up to its limit', async () => {
     expect((await validarPdf(fakeFile('a.pdf', 'application/pdf', LIMITES.cv), 'cv')).ok).toBe(true)
+  })
+
+  it('accepts the JTP form using its dedicated limit', async () => {
+    expect(
+      (await validarPdf(fakeFile('formulario.pdf', 'application/pdf', LIMITE_FORMULARIO_JTP), 'formularioJtp')).ok
+    ).toBe(true)
   })
 })
 

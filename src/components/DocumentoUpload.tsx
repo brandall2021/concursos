@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react'
 import { subirDocumentoPostulante } from '@/actions/documentos-postulante'
-import { NOMBRES_DOCUMENTO, type CampoDocumento } from '@/lib/documentos'
+import { NOMBRES_DOCUMENTO, type CampoDocumentoAuxiliar } from '@/lib/documentos'
 
 type State = { ok: boolean; error: string | null }
 
@@ -16,7 +16,7 @@ export function DocumentoUpload({
   href,
 }: {
   postulanteId: string
-  campo: CampoDocumento
+  campo: CampoDocumentoAuxiliar
   label: string
   href: string
 }) {

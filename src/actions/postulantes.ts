@@ -13,6 +13,8 @@ import { registrarAuditoria } from '@/lib/auditoria'
 import {
   CAMPOS_DOCUMENTO,
   guardarArchivos,
+  guardarPdf,
+  rutaFormularioJtp,
   rutasEsperadas,
   eliminarCarpetaPostulante,
   validarPdf,
@@ -89,6 +91,12 @@ export async function inscribirPostulante(formData: FormData): Promise<Postulant
     if (!resultado.ok) return { success: false, error: resultado.error }
     archivos[campo] = resultado.file
   }
+  let formularioJtp: File | undefined
+  if (concurso.cargo === 'JTP') {
+    const resultado = await validarPdf(formData.get('formularioJtp'), 'formularioJtp')
+    if (!resultado.ok) return { success: false, error: resultado.error }
+    formularioJtp = resultado.file
+  }
 
   const postulanteId = crypto.randomUUID()
   const paths = rutasEsperadas(postulanteId)
@@ -109,8 +117,9 @@ export async function inscribirPostulante(formData: FormData): Promise<Postulant
           email,
           solicitudPath: paths.solicitud,
           dniPath: paths.dniArchivo,
-          cvPath: paths.cv,
-          antecedentesPath: paths.antecedentes,
+           cvPath: paths.cv,
+           antecedentesPath: paths.antecedentes,
+           formularioJtpPath: concurso.cargo === 'JTP' ? rutaFormularioJtp(postulanteId) : null,
         },
         include: { concurso: true },
       })
@@ -139,6 +148,7 @@ export async function inscribirPostulante(formData: FormData): Promise<Postulant
   // un archivo sin fila es basura invisible en el disco.
   try {
     await guardarArchivos(postulanteId, archivos)
+    if (formularioJtp) await guardarPdf(rutaFormularioJtp(postulanteId), formularioJtp)
   } catch (e) {
     console.error(`[inscripcion] No se pudieron guardar los archivos de ${postulanteId}:`, e)
     await prisma.postulante.delete({ where: { id: postulanteId } }).catch(() => {})

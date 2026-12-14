@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { leerPdf, CAMPOS_DOCUMENTO, NOMBRES_DOCUMENTO, type CampoDocumento } from '@/lib/uploads'
+import { leerPdf, CAMPOS_DOCUMENTO_AUXILIAR, NOMBRES_DOCUMENTO, type CampoDocumentoAuxiliar } from '@/lib/uploads'
 import { cabeceraDescarga } from '@/lib/http'
 
-const CAMPO_A_PATH: Record<CampoDocumento, 'solicitudPath' | 'dniPath' | 'cvPath' | 'antecedentesPath'> = {
+const CAMPO_A_PATH: Record<CampoDocumentoAuxiliar, 'solicitudPath' | 'dniPath' | 'cvPath' | 'antecedentesPath' | 'formularioJtpPath'> = {
   solicitud: 'solicitudPath',
   dniArchivo: 'dniPath',
   cv: 'cvPath',
   antecedentes: 'antecedentesPath',
+  formularioJtp: 'formularioJtpPath',
 }
 
 export async function GET(
@@ -19,14 +20,15 @@ export async function GET(
   if (session?.user?.role !== 'ADMIN') return new NextResponse('Unauthorized', { status: 401 })
 
   const { id, campo } = await context.params
-  if (!CAMPOS_DOCUMENTO.includes(campo as CampoDocumento)) {
+  if (!CAMPOS_DOCUMENTO_AUXILIAR.includes(campo as CampoDocumentoAuxiliar)) {
     return new NextResponse('Documento no válido', { status: 400 })
   }
 
   const postulante = await prisma.postulante.findUnique({ where: { id } })
   if (!postulante) return new NextResponse('No encontrado', { status: 404 })
 
-  const relativa = postulante[CAMPO_A_PATH[campo as CampoDocumento]]
+  const relativa = postulante[CAMPO_A_PATH[campo as CampoDocumentoAuxiliar]]
+  if (!relativa) return new NextResponse('Documento no disponible', { status: 404 })
 
   let buffer: Buffer
   try {
@@ -43,7 +45,7 @@ export async function GET(
     headers: {
       'Content-Type': 'application/pdf',
       'Content-Disposition': cabeceraDescarga(`${postulante.dni}-${campo}.pdf`),
-      'X-Documento': NOMBRES_DOCUMENTO[campo as CampoDocumento],
+       'X-Documento': NOMBRES_DOCUMENTO[campo as CampoDocumentoAuxiliar],
       'Cache-Control': 'private, no-store',
     },
   })

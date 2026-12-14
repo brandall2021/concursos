@@ -11,6 +11,10 @@ import {
 
 export * from './documentos'
 
+export function rutaFormularioJtp(postulanteId: string): string {
+  return path.join(postulanteId, 'formularioJtp.pdf')
+}
+
 export function uploadDir(): string {
   return process.env.UPLOAD_DIR ?? path.join(/* turbopackIgnore: true */ process.cwd(), 'uploads')
 }

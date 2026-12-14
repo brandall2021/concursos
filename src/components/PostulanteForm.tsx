@@ -5,7 +5,13 @@ import { inscribirPostulante } from '@/actions/postulantes'
 import { Input } from './ui/Input'
 import { Button } from './ui/Button'
 import { FileInput } from './ui/FileInput'
-import { LIMITE_SOLICITUD, LIMITE_DNI, LIMITE_CV, LIMITE_ANTECEDENTES } from '@/lib/documentos'
+import {
+  LIMITE_SOLICITUD,
+  LIMITE_DNI,
+  LIMITE_CV,
+  LIMITE_ANTECEDENTES,
+  LIMITE_FORMULARIO_JTP,
+} from '@/lib/documentos'
 import { useRouter } from 'next/navigation'
 
 const DECLARACIONES = [
@@ -14,7 +20,7 @@ const DECLARACIONES = [
   'Declaro conocer que no podrán presentarse títulos, antecedentes ni trabajos con posterioridad al cierre del período de inscripción.',
 ]
 
-export function PostulanteForm({ concursoId }: { concursoId: string }) {
+export function PostulanteForm({ concursoId, esJtp }: { concursoId: string; esJtp: boolean }) {
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
   const [declaracion, setDeclaracion] = useState(false)
@@ -106,6 +112,15 @@ export function PostulanteForm({ concursoId }: { concursoId: string }) {
           required
           ayuda="La documentación respaldatoria de los antecedentes contenidos en el currículum de cada postulante debe adjuntarse escaneada en forma completa y legible, y respetar nombres, títulos y orden establecidos en el currículum vitae. Debe corresponderse con exactitud a la documentación original, bajo pena de tenerse por no presentada."
         />
+        {esJtp && (
+          <FileInput
+            label="Formulario de Inscripción JTP completado"
+            name="formularioJtp"
+            maxBytes={LIMITE_FORMULARIO_JTP}
+            required
+            ayuda="Descargá el formulario modelo, completalo, guardalo como PDF y adjuntalo."
+          />
+        )}
       </fieldset>
 
       <fieldset className="space-y-3 rounded-md border border-gray-200 bg-slate-50 p-4">

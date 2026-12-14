@@ -3,8 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { requireAdmin } from '@/lib/guards'
 import { prisma } from '@/lib/prisma'
-import { guardarPdf, rutasEsperadas, validarPdf } from '@/lib/uploads'
-import { CAMPOS_DOCUMENTO, type CampoDocumento } from '@/lib/documentos'
+import { guardarPdf, rutasEsperadas, rutaFormularioJtp, validarPdf } from '@/lib/uploads'
+import { CAMPOS_DOCUMENTO_AUXILIAR, type CampoDocumentoAuxiliar } from '@/lib/documentos'
 import { actorDeSesion, registrarAuditoria } from '@/lib/auditoria'
 
 export type ResultadoSubida = { ok: boolean; error?: string }
@@ -20,23 +20,29 @@ export async function subirDocumentoPostulante(
   const actor = actorDeSesion(await requireAdmin())
 
   const postulanteId = String(formData.get('postulanteId') ?? '')
-  const campo = String(formData.get('campo') ?? '') as CampoDocumento
+  const campo = String(formData.get('campo') ?? '') as CampoDocumentoAuxiliar
 
-  if (!postulanteId || !CAMPOS_DOCUMENTO.includes(campo)) {
+  if (!postulanteId || !CAMPOS_DOCUMENTO_AUXILIAR.includes(campo)) {
     return { ok: false, error: 'Datos inválidos' }
   }
 
   const postulante = await prisma.postulante.findUnique({
     where: { id: postulanteId },
-    select: { concursoId: true },
+    select: { concursoId: true, concurso: { select: { cargo: true } } },
   })
   if (!postulante) return { ok: false, error: 'Postulante inexistente' }
+  if (campo === 'formularioJtp' && postulante.concurso.cargo !== 'JTP') {
+    return { ok: false, error: 'Documento no válido para este concurso' }
+  }
 
   const resultado = await validarPdf(formData.get('archivo'), campo)
   if (!resultado.ok) return { ok: false, error: resultado.error }
 
   try {
-    await guardarPdf(rutasEsperadas(postulanteId)[campo], resultado.file)
+    const ruta = campo === 'formularioJtp'
+      ? rutaFormularioJtp(postulanteId)
+      : rutasEsperadas(postulanteId)[campo]
+    await guardarPdf(ruta, resultado.file)
   } catch (e) {
     console.error(`[admin-documentos] No se pudo guardar ${campo} de ${postulanteId}:`, e)
     return { ok: false, error: 'No se pudo guardar el archivo. Intentá nuevamente.' }

@@ -51,7 +51,22 @@ export default async function InscripcionPage({ params }: { params: Promise<{ co
               >
                 Ver Reglamento →
               </a>
-              <p className="mt-2 text-xs text-gray-500">Se abre en una nueva pestaña.</p>
+               <p className="mt-2 text-xs text-gray-500">Se abre en una nueva pestaña.</p>
+               {concurso.cargo === 'JTP' && (
+                 <>
+                   <a
+                     href="/Formulario Inscripcion JTP.pdf"
+                     target="_blank"
+                     rel="noopener noreferrer"
+                     className="mt-4 inline-flex text-sm font-semibold text-face-red hover:underline"
+                   >
+                     Descargar Formulario de Inscripción JTP →
+                   </a>
+                   <p className="mt-2 text-xs text-gray-500">
+                     Completalo, guardalo como PDF y adjuntalo junto con la documentación.
+                   </p>
+                 </>
+               )}
             </div>
           </aside>
 
@@ -117,7 +132,7 @@ export default async function InscripcionPage({ params }: { params: Promise<{ co
               <div className="mb-6">
                 <ConcursoSelect opciones={opciones} concursoId={concurso.id} />
               </div>
-              <PostulanteForm concursoId={concurso.id} />
+               <PostulanteForm concursoId={concurso.id} esJtp={concurso.cargo === 'JTP'} />
             </section>
           </div>
         </div>

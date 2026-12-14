@@ -110,6 +110,7 @@ model Postulante {
   dniPath            String
   cvPath             String
   antecedentesPath   String
+  formularioJtpPath  String?
   observacion        String?
   fechaInscripcion   DateTime  @default(now())
   concurso           Concurso  @relation(fields: [concursoId], references: [id], onDelete: Cascade)

@@ -2,25 +2,30 @@ export const LIMITE_SOLICITUD = 20 * 1024 * 1024 // 20 MB
 export const LIMITE_DNI = 20 * 1024 * 1024 // 20 MB
 export const LIMITE_CV = 200 * 1024 * 1024 // 200 MB
 export const LIMITE_ANTECEDENTES = 200 * 1024 * 1024 // 200 MB
+export const LIMITE_FORMULARIO_JTP = 20 * 1024 * 1024 // 20 MB
 export const LIMITE_RESULTADO = 50 * 1024 * 1024 // 50 MB
 export const LIMITE_RESOLUCION = 50 * 1024 * 1024 // 50 MB
 
 export type CampoDocumento = 'solicitud' | 'dniArchivo' | 'cv' | 'antecedentes'
+export type CampoDocumentoAuxiliar = CampoDocumento | 'formularioJtp'
 
 export const CAMPOS_DOCUMENTO: CampoDocumento[] = ['solicitud', 'dniArchivo', 'cv', 'antecedentes']
+export const CAMPOS_DOCUMENTO_AUXILIAR: CampoDocumentoAuxiliar[] = [...CAMPOS_DOCUMENTO, 'formularioJtp']
 
-export const LIMITES: Record<CampoDocumento, number> = {
+export const LIMITES: Record<CampoDocumentoAuxiliar, number> = {
   solicitud: LIMITE_SOLICITUD,
   dniArchivo: LIMITE_DNI,
   cv: LIMITE_CV,
   antecedentes: LIMITE_ANTECEDENTES,
+  formularioJtp: LIMITE_FORMULARIO_JTP,
 }
 
-export const NOMBRES_DOCUMENTO: Record<CampoDocumento, string> = {
+export const NOMBRES_DOCUMENTO: Record<CampoDocumentoAuxiliar, string> = {
   solicitud: 'Nota de Inscripción',
   dniArchivo: 'Documento Nacional de Identidad',
   cv: 'Currículum Vitae',
   antecedentes: 'Documentación respaldatoria de antecedentes',
+  formularioJtp: 'Formulario de Inscripción JTP',
 }
 
 export function formatearBytes(bytes: number): string {
@@ -43,7 +48,7 @@ export async function tieneFirmaPdf(file: Blob): Promise<boolean> {
 
 export async function validarPdf(
   value: FormDataEntryValue | null,
-  campo: CampoDocumento
+  campo: CampoDocumentoAuxiliar
 ): Promise<{ ok: true; file: File } | { ok: false; error: string }> {
   const nombre = NOMBRES_DOCUMENTO[campo]
   const max = LIMITES[campo]

@@ -133,6 +133,13 @@ describe('inscribirPostulante', () => {
     expect(mockGuardar).not.toHaveBeenCalled()
   })
 
+  it('requires the completed JTP form for auxiliary calls', async () => {
+    mockFindUniqueConcurso.mockResolvedValueOnce({ id: 'con-1', cargo: 'JTP' })
+    const result = await inscribirPostulante(makeFormData({ formularioJtp: null }))
+    expect(result).toEqual({ success: false, error: expect.stringContaining('Formulario de Inscripción JTP') })
+    expect(mockGuardar).not.toHaveBeenCalled()
+  })
+
   it('returns error when concurso not found', async () => {
     mockFindUniqueConcurso.mockResolvedValueOnce(null)
     const result = await inscribirPostulante(makeFormData())

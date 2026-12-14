@@ -79,6 +79,12 @@ Todos los archivos deben estar en **PDF** (se valida en cliente y en servidor po
 | Curriculum Vitae (Anexo II) | `cv` | 200 MB |
 | Documentación respaldatoria de antecedentes | `antecedentes` | 200 MB |
 
+Para llamados de **Jefe de Trabajos Prácticos (JTP)**, la página de inscripción
+ofrece la descarga del [Formulario de Inscripción JTP](https://github.com/brandall2021/opencod/blob/main/Formulario%20Inscripcion%20JTP.pdf).
+El postulante debe completarlo, guardarlo como PDF y adjuntarlo como documentación
+obligatoria adicional (`formularioJtp`, máximo 20 MB). En el panel administrativo
+queda disponible para descargar o reemplazar junto con los demás documentos.
+
 Los archivos se guardan en disco bajo `UPLOAD_DIR`, en una carpeta por postulante (`<postulanteId>/<campo>.pdf`). **En producción debe montarse un volumen persistente**, de lo contrario la documentación se pierde en cada redeploy.
 
 El límite de subida de las Server Actions está configurado en `400 MB` (`experimental.serverActions.bodySizeLimit` en `next.config.ts`). Como además la app usa un proxy, el buffer de body del proxy está alineado en `400 MB` (`experimental.proxyClientMaxBodySize`, que en Next <16.3 se llamaba `middlewareClientMaxBodySize`); sin ese ajuste, el default de 10 MB trunca las subidas grandes aunque `bodySizeLimit` sea mayor.
@@ -183,7 +189,7 @@ Abrir [http://localhost:3000](http://localhost:3000).
 Modelo de datos (Prisma + PostgreSQL):
 
 - **`Concurso`** — `numeroExpediente`, `cargo`, `dedicacion`, `disciplina?`, `area?`, `catedra?`, `asignatura?`, `fechaApertura`, `fechaCierre`, `resolucionPath?`, `resolucionNombre?`, y el resultado publicado (`resultadoPath?`, `resultadoNombre?`, `resultadoPublicadoEn?`). Los estados (abierto/cerrado/próximo) se calculan según las fechas.
-- **`Postulante`** — datos del postulante (`apellidos`, `nombres`, `dni`, `email`), las 4 rutas de archivo, `fechaInscripcion`, `codigoInscripcion` y `observacion?` (nota interna del administrador, máx. 2000 caracteres). Restricción de unicidad `@@unique([dni, concursoId])`: un mismo DNI no puede inscribirse dos veces al mismo concurso.
+- **`Postulante`** — datos del postulante (`apellidos`, `nombres`, `dni`, `email`), las 4 rutas de archivo, `formularioJtpPath?` para llamados JTP, `fechaInscripcion`, `codigoInscripcion` y `observacion?` (nota interna del administrador, máx. 2000 caracteres). Restricción de unicidad `@@unique([dni, concursoId])`: un mismo DNI no puede inscribirse dos veces al mismo concurso.
 - **`User` / `Account` / `Session` / `VerificationToken`** — modelo estándar de NextAuth v5 (sesiones en base de datos).
 
 ### Migraciones
@@ -429,7 +435,7 @@ src/
 │   └── usuarios.ts                               # Alta/baja de administradores
 ├── components/                                   # Componentes React
 │   ├── ConcursoForm.tsx / ConcursoSelect.tsx / ConcursoStatusBadge.tsx
-│   ├── PostulanteForm.tsx                        # Formulario público (4 archivos)
+│   ├── PostulanteForm.tsx                        # Formulario público (4 archivos + formulario JTP cuando corresponde)
 │   ├── ObservacionEditor.tsx                     # Edición inline de la observación
 │   ├── ResultadoPublicado.tsx                    # Publicar/reemplazar/quitar el PDF de un cerrado
 │   ├── Footer.tsx                                # Pie institucional de las páginas públicas
