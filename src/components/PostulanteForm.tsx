@@ -84,13 +84,51 @@ export function PostulanteForm({ concursoId, esJtp }: { concursoId: string; esJt
       <fieldset className="space-y-5">
         <legend className="text-sm font-semibold uppercase tracking-wide text-face-red">Documentación digital</legend>
 
-        <FileInput
-          label="Nota de Inscripción"
-          name="solicitud"
-          maxBytes={LIMITE_SOLICITUD}
-          required
-          ayuda="La nota de inscripción debe estar dirigida al Decano/a, con especificación de área, o disciplina/s asignatura/s del cargo al que aspira y detalle de la documentación que adjunta."
-        />
+        {esJtp ? (
+          <div className="rounded-md border-2 border-face-red/30 bg-red-50/40 p-4">
+            <div className="flex items-start gap-3">
+              <span
+                aria-hidden="true"
+                className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-face-red text-lg text-white"
+              >
+                ↓
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold text-face-blue">
+                  Formulario de Inscripción JTP completado
+                </h3>
+                <p className="mt-1 text-xs leading-5 text-gray-700">
+                  Descargá el formulario modelo, completalo y firmalo. Luego guardalo como PDF para adjuntarlo.
+                </p>
+                <a
+                  href="/Formulario Inscripcion JTP.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex font-semibold text-face-red hover:underline"
+                >
+                  Descargar formulario JTP →
+                </a>
+              </div>
+            </div>
+            <div className="mt-4">
+              <FileInput
+                label="Subir Formulario de Inscripción JTP firmado"
+                name="formularioJtp"
+                maxBytes={LIMITE_FORMULARIO_JTP}
+                required
+                ayuda="Adjuntá el PDF completo y firmado."
+              />
+            </div>
+          </div>
+        ) : (
+          <FileInput
+            label="Nota de Inscripción"
+            name="solicitud"
+            maxBytes={LIMITE_SOLICITUD}
+            required
+            ayuda="La nota de inscripción debe estar dirigida al Decano/a, con especificación de área, o disciplina/s asignatura/s del cargo al que aspira y detalle de la documentación que adjunta."
+          />
+        )}
         <FileInput
           label="Documento Nacional de Identidad"
           name="dniArchivo"
@@ -112,15 +150,6 @@ export function PostulanteForm({ concursoId, esJtp }: { concursoId: string; esJt
           required
           ayuda="La documentación respaldatoria de los antecedentes contenidos en el currículum de cada postulante debe adjuntarse escaneada en forma completa y legible, y respetar nombres, títulos y orden establecidos en el currículum vitae. Debe corresponderse con exactitud a la documentación original, bajo pena de tenerse por no presentada."
         />
-        {esJtp && (
-          <FileInput
-            label="Formulario de Inscripción JTP completado"
-            name="formularioJtp"
-            maxBytes={LIMITE_FORMULARIO_JTP}
-            required
-            ayuda="Descargá el formulario modelo, completalo, guardalo como PDF y adjuntalo."
-          />
-        )}
       </fieldset>
 
       <fieldset className="space-y-3 rounded-md border border-gray-200 bg-slate-50 p-4">

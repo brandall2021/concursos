@@ -6,17 +6,18 @@ import { ObservacionEditor } from '@/components/ObservacionEditor'
 import { DocumentoUpload } from '@/components/DocumentoUpload'
 import { ConcursoStatusBadge } from '@/components/ConcursoStatusBadge'
 import { CARGO_LABELS } from '@/lib/concurso-status'
-import { type CampoDocumento } from '@/lib/uploads'
+import { type CampoDocumento, type CampoDocumentoAuxiliar } from '@/lib/uploads'
 import { fechaHoraArg } from '@/lib/fecha'
 import Link from 'next/link'
 
 const CAMPOS: CampoDocumento[] = ['solicitud', 'dniArchivo', 'cv', 'antecedentes']
 
-const CAMPOS_LABEL: Record<CampoDocumento, string> = {
+const CAMPOS_LABEL: Record<CampoDocumentoAuxiliar, string> = {
   solicitud: 'Nota',
   dniArchivo: 'DNI',
   cv: 'CV',
   antecedentes: 'Resp.',
+  formularioJtp: 'JTP firmado',
 }
 
 export default async function PostulantesPage({ params }: { params: Promise<{ id: string }> }) {
@@ -88,7 +89,9 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex flex-wrap gap-1.5">
-                     {CAMPOS.map((campo) => (
+                     {(concurso.cargo === 'JTP'
+                       ? (['dniArchivo', 'cv', 'antecedentes', 'formularioJtp'] as CampoDocumento[])
+                       : CAMPOS).map((campo) => (
                           <DocumentoUpload
                             key={campo}
                             postulanteId={postulante.id}
@@ -97,14 +100,6 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
                             href={`/api/admin/postulantes/${postulante.id}/documentos/${campo}`}
                           />
                          ))}
-                        {concurso.cargo === 'JTP' && (
-                          <DocumentoUpload
-                            postulanteId={postulante.id}
-                            campo="formularioJtp"
-                            label="JTP"
-                            href={`/api/admin/postulantes/${postulante.id}/documentos/formularioJtp`}
-                          />
-                        )}
                       </div>
                     </td>
                   </tr>

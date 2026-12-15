@@ -43,7 +43,7 @@ export default async function InscripcionPage({ params }: { params: Promise<{ co
               <p className="text-xs font-semibold uppercase tracking-wide text-face-red">Normativa</p>
               <h2 className="mt-1 text-sm font-bold text-face-blue">Reglamento General de Concursos Docentes</h2>
               <p className="mt-1 text-xs text-gray-500">Resolución N°: RES - DGAC - 10801 / 2026</p>
-              <a
+                    <a
                 href="https://www.fbqf.unt.edu.ar/pdf/RESOLUCIONES/RESOL.%20UNT/UNT%20RES%20-%20DGAC%20-%2010801%20-%202026%20HCS%20APRUEBA%20EL%20REGLAMENTO%20GENERAL%20DE%20CONCURSOS%20DOCENTES%20PARA%20LAS%20CATEGORIAS%20PROF.%20TITULARES,%20ASOCIADOS%20Y%20ADJUNTOS%20DE%20LA%20UNT.%20DEROGA%20RES..pdf"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -63,7 +63,7 @@ export default async function InscripcionPage({ params }: { params: Promise<{ co
                      Descargar Formulario de Inscripción JTP →
                    </a>
                    <p className="mt-2 text-xs text-gray-500">
-                     Completalo, guardalo como PDF y adjuntalo junto con la documentación.
+                      Descargalo, completalo, firmalo, guardalo como PDF y adjuntalo junto con la documentación.
                    </p>
                  </>
                )}
