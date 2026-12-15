@@ -17,8 +17,8 @@ export const metadata: Metadata = {
   description:
     'Formulario Único de Inscripción Digital a Concursos de Docentes para las categorías de Profesores Titulares, Asociados, Adjuntos y Jefes de Trabajos Prácticos - Universidad Nacional de Tucumán',
   icons: {
-    icon: '/face.png',
-    apple: '/face.png',
+    icon: '/logo-face.png',
+    apple: '/logo-face.png',
   },
 }
 
