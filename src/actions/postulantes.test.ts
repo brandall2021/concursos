@@ -60,6 +60,7 @@ const pdf = (size = 100) =>
     type: 'application/pdf',
     size,
     slice: () => ({ arrayBuffer: async () => new TextEncoder().encode('%PDF-1.4').buffer }),
+    arrayBuffer: async () => new TextEncoder().encode('%PDF-1.4').buffer,
   }) as unknown as File
 
 function makeFormData(overrides: Record<string, unknown> = {}) {
@@ -138,6 +139,14 @@ describe('inscribirPostulante', () => {
     const result = await inscribirPostulante(makeFormData({ formularioJtp: null }))
     expect(result).toEqual({ success: false, error: expect.stringContaining('Formulario de Inscripción JTP') })
     expect(mockGuardar).not.toHaveBeenCalled()
+  })
+
+  it('accepts the JTP form without a note of inscription', async () => {
+    mockFindUniqueConcurso.mockResolvedValueOnce({ id: 'con-1', cargo: 'JTP' })
+    const result = await inscribirPostulante(makeFormData({ solicitud: null, formularioJtp: pdf() }))
+
+    expect(result).toEqual({ success: true, postulanteId: expect.any(String) })
+    expect(mockGuardar).toHaveBeenCalled()
   })
 
   it('returns error when concurso not found', async () => {

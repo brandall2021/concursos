@@ -86,7 +86,10 @@ export async function inscribirPostulante(formData: FormData): Promise<Postulant
   }
 
   const archivos = {} as Record<CampoDocumento, File>
-  for (const campo of CAMPOS_DOCUMENTO) {
+  const camposObligatorios = concurso.cargo === 'JTP'
+    ? CAMPOS_DOCUMENTO.filter((campo) => campo !== 'solicitud')
+    : CAMPOS_DOCUMENTO
+  for (const campo of camposObligatorios) {
     const resultado = await validarPdf(formData.get(campo), campo)
     if (!resultado.ok) return { success: false, error: resultado.error }
     archivos[campo] = resultado.file
@@ -96,6 +99,9 @@ export async function inscribirPostulante(formData: FormData): Promise<Postulant
     const resultado = await validarPdf(formData.get('formularioJtp'), 'formularioJtp')
     if (!resultado.ok) return { success: false, error: resultado.error }
     formularioJtp = resultado.file
+    // El esquema conserva solicitudPath como obligatorio; en JTP el formulario
+    // oficial ocupa ese lugar y no se exige una nota adicional.
+    archivos.solicitud = formularioJtp
   }
 
   const postulanteId = crypto.randomUUID()
