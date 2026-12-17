@@ -5,13 +5,14 @@ import { CARGO_LABELS } from '@/lib/concurso-status'
 import { cabeceraDescarga, celdaCsv } from '@/lib/http'
 import { fechaArg, fechaHoraArg } from '@/lib/fecha'
 import PDFDocument from 'pdfkit'
+import { puedeUsarPanel } from '@/lib/roles'
 
 export async function GET(
   req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
   const session = await auth()
-  if (session?.user?.role !== 'ADMIN') return new NextResponse('Unauthorized', { status: 401 })
+  if (!puedeUsarPanel(session?.user?.role)) return new NextResponse('Unauthorized', { status: 401 })
 
   const { id } = await context.params
   const { searchParams } = new URL(req.url)

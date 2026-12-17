@@ -9,7 +9,7 @@ const { mockRequireAdmin, mockFindUnique, mockUpdate, mockGuardarPdf, mockBorrar
 }))
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
-vi.mock('@/lib/guards', () => ({ requireAdmin: mockRequireAdmin }))
+vi.mock('@/lib/guards', () => ({ requireAdmin: mockRequireAdmin, requireUser: mockRequireAdmin }))
 vi.mock('@/lib/uploads', () => ({ guardarPdf: mockGuardarPdf, borrarPdf: mockBorrarPdf }))
 
 vi.mock('@/lib/prisma', () => ({

@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { requireAdmin } from '@/lib/guards'
+import { requireUser } from '@/lib/guards'
 import { updateConcurso } from '@/actions/concursos'
 import { ConcursoForm } from '@/components/ConcursoForm'
 import { notFound } from 'next/navigation'
@@ -7,7 +7,7 @@ import Link from 'next/link'
 import { aFechaHoraLocalArg } from '@/lib/fecha'
 
 export default async function EditarConcursoPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin()
+  await requireUser()
   const { id } = await params
   const concurso = await prisma.concurso.findUnique({ where: { id } })
   if (!concurso) notFound()

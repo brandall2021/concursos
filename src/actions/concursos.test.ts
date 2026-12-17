@@ -19,7 +19,10 @@ const {
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }))
 
-vi.mock('@/lib/guards', () => ({ requireAdmin: vi.fn().mockResolvedValue(null) }))
+vi.mock('@/lib/guards', () => ({
+  requireAdmin: vi.fn().mockResolvedValue(null),
+  requireUser: vi.fn().mockResolvedValue(null),
+}))
 
 vi.mock('@/lib/prisma', () => ({
   prisma: {

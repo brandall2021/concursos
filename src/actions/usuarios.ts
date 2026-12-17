@@ -25,7 +25,7 @@ export async function addUsuario(formData: FormData): Promise<UsuarioActionResul
   const existing = await prisma.user.findUnique({ where: { email } })
   if (existing) return { error: 'Este email ya está registrado como administrador' }
 
-  await prisma.user.create({ data: { email } })
+  await prisma.user.create({ data: { email, role: 'USER' } })
   await registrarAuditoria({
     accion: 'AGREGAR_ADMIN',
     entidad: 'Usuario',

@@ -1,10 +1,10 @@
 import { ConcursoForm } from '@/components/ConcursoForm'
 import { createConcurso } from '@/actions/concursos'
-import { requireAdmin } from '@/lib/guards'
+import { requireUser } from '@/lib/guards'
 import Link from 'next/link'
 
 export default async function NuevoConcursoPage() {
-  await requireAdmin()
+  await requireUser()
 
   return (
     <div className="max-w-3xl space-y-6">

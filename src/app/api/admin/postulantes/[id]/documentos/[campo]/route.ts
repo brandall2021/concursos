@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { leerPdf, CAMPOS_DOCUMENTO_AUXILIAR, NOMBRES_DOCUMENTO, type CampoDocumentoAuxiliar } from '@/lib/uploads'
 import { cabeceraDescarga } from '@/lib/http'
+import { puedeUsarPanel } from '@/lib/roles'
 
 const CAMPO_A_PATH: Record<CampoDocumentoAuxiliar, 'solicitudPath' | 'dniPath' | 'cvPath' | 'antecedentesPath' | 'formularioJtpPath'> = {
   solicitud: 'solicitudPath',
@@ -17,7 +18,7 @@ export async function GET(
   context: { params: Promise<{ id: string; campo: string }> }
 ) {
   const session = await auth()
-  if (session?.user?.role !== 'ADMIN') return new NextResponse('Unauthorized', { status: 401 })
+  if (!puedeUsarPanel(session?.user?.role)) return new NextResponse('Unauthorized', { status: 401 })
 
   const { id, campo } = await context.params
   if (!CAMPOS_DOCUMENTO_AUXILIAR.includes(campo as CampoDocumentoAuxiliar)) {

@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
-import { requireAdmin } from '@/lib/guards'
+import { requireUser } from '@/lib/guards'
 import { revalidatePath } from 'next/cache'
 import { borrarPdf, guardarPdf } from '@/lib/uploads'
 import { rutaResultadoRelativa, sePuedePublicarResultado, validarResultadoPdf } from '@/lib/resultados'
@@ -22,7 +22,7 @@ export async function publicarResultado(
   concursoId: string,
   formData: FormData
 ): Promise<ResultadoActionResult> {
-  const actor = actorDeSesion(await requireAdmin())
+  const actor = actorDeSesion(await requireUser())
 
   if (idNoValido(concursoId)) return { success: false, error: 'Concurso no válido' }
 
@@ -90,7 +90,7 @@ export async function publicarResultado(
 }
 
 export async function despublicarResultado(concursoId: string): Promise<ResultadoActionResult> {
-  const actor = actorDeSesion(await requireAdmin())
+  const actor = actorDeSesion(await requireUser())
 
   if (idNoValido(concursoId)) return { success: false, error: 'Concurso no válido' }
 

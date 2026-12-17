@@ -8,7 +8,7 @@ const { mockRequireAdmin, mockFindUnique, mockUpdate } = vi.hoisted(() => ({
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 
-vi.mock('@/lib/guards', () => ({ requireAdmin: mockRequireAdmin }))
+vi.mock('@/lib/guards', () => ({ requireAdmin: mockRequireAdmin, requireUser: mockRequireAdmin }))
 
 vi.mock('@/lib/prisma', () => ({
   prisma: {

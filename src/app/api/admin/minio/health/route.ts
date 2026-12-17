@@ -1,12 +1,13 @@
 import { NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { configMinio, endpointMinio, minioListarBuckets } from '@/lib/minio'
+import { puedeUsarPanel } from '@/lib/roles'
 
 // Diagnóstico: permite probar S3_ENDPOINT desde dentro del contenedor de la app,
 // donde resuelven los nombres internos de Docker que no existen fuera de la red.
 export async function GET() {
   const session = await auth()
-  if (session?.user?.role !== 'ADMIN') return new NextResponse('Unauthorized', { status: 401 })
+  if (!puedeUsarPanel(session?.user?.role)) return new NextResponse('Unauthorized', { status: 401 })
 
   const cfg = configMinio()
   if (!cfg) {

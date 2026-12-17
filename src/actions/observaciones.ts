@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
-import { requireAdmin } from '@/lib/guards'
+import { requireUser } from '@/lib/guards'
 import { revalidatePath } from 'next/cache'
 import { actorDeSesion, registrarAuditoria } from '@/lib/auditoria'
 
@@ -13,7 +13,7 @@ export async function actualizarObservacion(
   postulanteId: string,
   texto: string
 ): Promise<ObservacionResult> {
-  const actor = actorDeSesion(await requireAdmin())
+  const actor = actorDeSesion(await requireUser())
 
   if (typeof postulanteId !== 'string' || postulanteId.length === 0) {
     return { success: false, error: 'Postulante no válido' }

@@ -9,6 +9,7 @@ vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 
 vi.mock('@/lib/guards', () => ({
   requireAdmin: vi.fn().mockResolvedValue({ user: { role: 'ADMIN' } }),
+  requireUser: vi.fn().mockResolvedValue({ user: { role: 'ADMIN' } }),
 }))
 
 vi.mock('@/lib/prisma', () => ({

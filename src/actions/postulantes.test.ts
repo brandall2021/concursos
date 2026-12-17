@@ -19,6 +19,9 @@ vi.mock('next/navigation', () => ({ redirect: vi.fn() }))
 vi.mock('next/headers', () => ({
   headers: async () => new Headers({ 'x-forwarded-for': '200.1.2.3' }),
 }))
+vi.mock('@/lib/guards', () => ({
+  requireAdmin: vi.fn().mockResolvedValue({ user: { id: 'admin-1', role: 'ADMIN' } }),
+}))
 
 vi.mock('@/lib/prisma', () => ({
   prisma: {

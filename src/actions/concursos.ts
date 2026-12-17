@@ -1,7 +1,7 @@
 'use server'
 
 import { prisma } from '@/lib/prisma'
-import { requireAdmin } from '@/lib/guards'
+import { requireAdmin, requireUser } from '@/lib/guards'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { CARGOS } from '@/lib/concurso-status'
@@ -135,7 +135,7 @@ async function reemplazarResolucion(
 }
 
 export async function createConcurso(formData: FormData): Promise<ConcursoActionResult> {
-  const actor = actorDeSesion(await requireAdmin())
+  const actor = actorDeSesion(await requireUser())
   const datos = parsear(formData)
   if ('error' in datos) return datos
 
@@ -177,7 +177,7 @@ export async function createConcurso(formData: FormData): Promise<ConcursoAction
 }
 
 export async function updateConcurso(id: string, formData: FormData): Promise<ConcursoActionResult> {
-  const actor = actorDeSesion(await requireAdmin())
+  const actor = actorDeSesion(await requireUser())
   const datos = parsear(formData)
   if ('error' in datos) return datos
 

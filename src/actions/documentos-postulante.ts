@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { requireAdmin } from '@/lib/guards'
+import { requireUser } from '@/lib/guards'
 import { prisma } from '@/lib/prisma'
 import { guardarPdf, rutasEsperadas, rutaFormularioJtp, validarPdf } from '@/lib/uploads'
 import { CAMPOS_DOCUMENTO_AUXILIAR, type CampoDocumentoAuxiliar } from '@/lib/documentos'
@@ -17,7 +17,7 @@ export type ResultadoSubida = { ok: boolean; error?: string }
 export async function subirDocumentoPostulante(
   formData: FormData
 ): Promise<ResultadoSubida> {
-  const actor = actorDeSesion(await requireAdmin())
+  const actor = actorDeSesion(await requireUser())
 
   const postulanteId = String(formData.get('postulanteId') ?? '')
   const campo = String(formData.get('campo') ?? '') as CampoDocumentoAuxiliar

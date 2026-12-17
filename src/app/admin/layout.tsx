@@ -22,12 +22,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 <Link href="/admin/concursos" className="text-sm font-semibold text-white/90 hover:text-face-gold">
                   Concursos
                 </Link>
-                <Link href="/admin/usuarios" className="text-sm font-semibold text-white/90 hover:text-face-gold">
-                  Usuarios
-                </Link>
-                <Link href="/admin/auditoria" className="text-sm font-semibold text-white/90 hover:text-face-gold">
-                  Auditoría
-                </Link>
+                {session.user?.role === 'ADMIN' && (
+                  <>
+                    <Link href="/admin/usuarios" className="text-sm font-semibold text-white/90 hover:text-face-gold">
+                      Usuarios
+                    </Link>
+                    <Link href="/admin/auditoria" className="text-sm font-semibold text-white/90 hover:text-face-gold">
+                      Auditoría
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
             <div className="flex items-center gap-3">

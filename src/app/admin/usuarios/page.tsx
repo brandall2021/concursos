@@ -18,13 +18,13 @@ export default async function UsuariosPage() {
     <div className="space-y-6">
       <header>
         <p className="text-sm font-semibold uppercase tracking-wide text-face-red">Accesos</p>
-        <h1 className="mt-1 text-2xl font-bold text-face-blue">Administradores</h1>
-        <p className="mt-1 text-sm text-gray-500">Agregá o quitá usuarios con acceso al panel.</p>
+          <h1 className="mt-1 text-2xl font-bold text-face-blue">Usuarios del panel</h1>
+          <p className="mt-1 text-sm text-gray-500">Agregá o quitá usuarios con acceso al panel.</p>
       </header>
 
       <section className="rounded-md border border-gray-200 bg-white p-5 shadow-sm">
         <form action={handleAddUsuario} className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
-          <Input label="Agregar admin por email" name="email" type="email" placeholder="usuario@example.com" />
+          <Input label="Agregar usuario por email" name="email" type="email" placeholder="usuario@example.com" />
           <Button type="submit">Agregar</Button>
         </form>
       </section>

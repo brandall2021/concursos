@@ -1,9 +1,10 @@
 import { prisma } from '@/lib/prisma'
-import { requireAdmin } from '@/lib/guards'
+import { requireUser } from '@/lib/guards'
 import { notFound } from 'next/navigation'
 import { ExportButtons } from '@/components/ExportButtons'
 import { ObservacionEditor } from '@/components/ObservacionEditor'
 import { DocumentoUpload } from '@/components/DocumentoUpload'
+import { DeletePostulanteButton } from '@/components/DeletePostulanteButton'
 import { ConcursoStatusBadge } from '@/components/ConcursoStatusBadge'
 import { CARGO_LABELS } from '@/lib/concurso-status'
 import { type CampoDocumento, type CampoDocumentoAuxiliar } from '@/lib/uploads'
@@ -21,7 +22,7 @@ const CAMPOS_LABEL: Record<CampoDocumentoAuxiliar, string> = {
 }
 
 export default async function PostulantesPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin()
+  const session = await requireUser()
   const { id } = await params
   const concurso = await prisma.concurso.findUnique({
     where: { id },
@@ -99,8 +100,11 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
                             label={CAMPOS_LABEL[campo]}
                             href={`/api/admin/postulantes/${postulante.id}/documentos/${campo}`}
                           />
-                         ))}
-                      </div>
+                          ))}
+                          {session.user?.role === 'ADMIN' && (
+                            <DeletePostulanteButton postulanteId={postulante.id} />
+                          )}
+                       </div>
                     </td>
                   </tr>
                 ))}

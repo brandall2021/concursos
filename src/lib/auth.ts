@@ -23,7 +23,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return false
       }
 
-      if (email === process.env.ADMIN_EMAIL?.toLowerCase()) return true
+       if (email === process.env.ADMIN_EMAIL?.toLowerCase()) {
+         if (user.id) {
+           await prisma.user.update({ where: { id: user.id }, data: { role: 'ADMIN' } })
+         }
+         return true
+       }
       const existing = await prisma.user.findUnique({ where: { email } })
       if (!existing) console.warn(`[auth] Login rechazado: ${email} no está en la whitelist`)
       return Boolean(existing)

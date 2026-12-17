@@ -9,7 +9,8 @@ import { enviarComprobantePorEmail, smtpConfigurado } from '@/lib/email'
 import { urlComprobante } from '@/lib/comprobante-firma'
 import { excedido, ipCliente } from '@/lib/rate-limit'
 import { esColisionDeCodigo, generarCodigoInscripcion } from '@/lib/codigo-inscripcion'
-import { registrarAuditoria } from '@/lib/auditoria'
+import { actorDeSesion, registrarAuditoria } from '@/lib/auditoria'
+import { requireAdmin } from '@/lib/guards'
 import {
   CAMPOS_DOCUMENTO,
   guardarArchivos,
@@ -24,6 +25,8 @@ import {
 export type PostulanteResult =
   | { success: true; postulanteId: string }
   | { success: false; error: string }
+
+export type BorrarPostulanteResult = { success: true } | { error: string }
 
 const LARGO_MAX_NOMBRE = 120
 const RECHAZO_GENERICO =
@@ -181,6 +184,44 @@ export async function inscribirPostulante(formData: FormData): Promise<Postulant
 
   revalidatePath(`/admin/concursos/${concursoId}/postulantes`)
   return { success: true, postulanteId: postulante.id }
+}
+
+export async function borrarPostulante(postulanteId: string): Promise<BorrarPostulanteResult> {
+  const actor = actorDeSesion(await requireAdmin())
+  if (!postulanteId || postulanteId.length > 100) return { error: 'Postulante no válido' }
+
+  const postulante = await prisma.postulante.findUnique({
+    where: { id: postulanteId },
+    select: {
+      id: true,
+      concursoId: true,
+      codigoInscripcion: true,
+      apellidos: true,
+      nombres: true,
+    },
+  })
+  if (!postulante) return { error: 'La postulación no existe' }
+
+  await prisma.postulante.delete({ where: { id: postulanteId } })
+  await eliminarCarpetaPostulante(postulanteId).catch((error) => {
+    console.error(`[borrar] No se pudieron limpiar los archivos de ${postulanteId}:`, error)
+  })
+  await registrarAuditoria({
+    accion: 'BORRAR',
+    entidad: 'Postulante',
+    entidadId: postulante.id,
+    resumen: `Postulación ${postulante.codigoInscripcion} borrada`,
+    detalles: {
+      concursoId: postulante.concursoId,
+      codigoInscripcion: postulante.codigoInscripcion,
+      apellidos: postulante.apellidos,
+      nombres: postulante.nombres,
+    },
+    actor,
+  })
+  revalidatePath(`/admin/concursos/${postulante.concursoId}/postulantes`)
+  revalidatePath('/admin/concursos')
+  return { success: true }
 }
 
 async function enviarComprobante(postulanteId: string): Promise<void> {

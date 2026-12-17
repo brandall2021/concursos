@@ -9,6 +9,7 @@ interface Usuario {
   id: string
   email: string
   name: string | null
+  role: string
   createdAt: Date
 }
 
@@ -38,6 +39,7 @@ export function UsuariosTable({ usuarios, currentUserId }: { usuarios: Usuario[]
               <tr>
                 <th className="px-5 py-3">Email</th>
                 <th className="px-5 py-3">Nombre</th>
+                <th className="px-5 py-3">Rol</th>
                 <th className="px-5 py-3">Alta</th>
                 <th className="px-5 py-3 text-right">Acciones</th>
               </tr>
@@ -47,6 +49,7 @@ export function UsuariosTable({ usuarios, currentUserId }: { usuarios: Usuario[]
                 <tr key={usuario.id} className="hover:bg-gray-50">
                   <td className="px-5 py-3 font-semibold text-face-blue">{usuario.email}</td>
                   <td className="px-5 py-3 text-gray-600">{usuario.name ?? 'Sin nombre'}</td>
+                  <td className="px-5 py-3 text-gray-600">{usuario.role === 'ADMIN' ? 'Administrador' : 'Usuario'}</td>
                   <td className="px-5 py-3 text-gray-500">{fechaArg(usuario.createdAt)}</td>
                   <td className="px-5 py-3 text-right">
                     {usuario.id === currentUserId ? (
