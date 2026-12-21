@@ -7,9 +7,11 @@ import { DocumentoUpload } from '@/components/DocumentoUpload'
 import { DeletePostulanteButton } from '@/components/DeletePostulanteButton'
 import { ConcursoStatusBadge } from '@/components/ConcursoStatusBadge'
 import { CARGO_LABELS } from '@/lib/concurso-status'
+import { getConcursoEstado } from '@/lib/concurso-status'
 import { type CampoDocumento, type CampoDocumentoAuxiliar } from '@/lib/uploads'
 import { fechaHoraArg } from '@/lib/fecha'
 import Link from 'next/link'
+import { EnviarJuradosButton } from '@/components/EnviarJuradosButton'
 
 const CAMPOS: CampoDocumento[] = ['solicitud', 'dniArchivo', 'cv', 'antecedentes']
 
@@ -47,7 +49,12 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
             {concurso.postulantes.length} postulante{concurso.postulantes.length !== 1 ? 's' : ''}
           </p>
         </div>
-        <div>
+        <div className="flex flex-col gap-4 sm:items-end">
+          {session.user?.role === 'ADMIN' &&
+            concurso.postulantes.length > 0 &&
+            getConcursoEstado(concurso) === 'cerrado' && (
+              <EnviarJuradosButton concursoId={concurso.id} />
+            )}
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 sm:text-right">Exportar</p>
           <ExportButtons concursoId={concurso.id} />
         </div>
