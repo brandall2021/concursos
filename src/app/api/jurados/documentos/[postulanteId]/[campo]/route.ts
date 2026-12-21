@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { leerPdf, CAMPOS_DOCUMENTO_AUXILIAR, NOMBRES_DOCUMENTO, type CampoDocumentoAuxiliar } from '@/lib/uploads'
 import { verificarTokenDocumento } from '@/lib/enlaces-jurados'
-import { cabeceraDescarga } from '@/lib/http'
 
 const CAMPO_A_PATH: Record<
   CampoDocumentoAuxiliar,

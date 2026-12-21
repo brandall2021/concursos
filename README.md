@@ -160,6 +160,35 @@ El envío se hace en segundo plano tras crear el registro; si Gmail falla, la in
 
 El enlace del correo (`/api/comprobante/[postulanteId]?t=<firma>`) está firmado con HMAC sobre el ID del postulante usando `AUTH_SECRET`, y responde **401** si la firma falta o no coincide. Se sirve con `X-Robots-Tag: noindex, nofollow` y `Cache-Control: private, no-store`.
 
+### Envío de postulaciones a jurados
+
+Cada concurso debe tener exactamente **tres jurados**, y para cada uno se solicita
+nombre, apellido y correo electrónico. Un usuario con rol **ADMIN** puede enviarles
+manualmente un único correo con la información de todos los postulantes y enlaces
+temporales a sus documentos. El botón solo aparece cuando el concurso está cerrado
+y tiene al menos un postulante; el servidor vuelve a comprobar estas condiciones
+antes de enviar.
+
+Los enlaces de documentos duran **20 días**. Cada reenvío genera enlaces nuevos;
+los enlaces anteriores conservan su vigencia hasta su vencimiento. El correo y los
+documentos contienen datos personales y deben tratarse como información
+confidencial: cualquiera que obtenga un enlace puede usarlo mientras esté vigente.
+No se registran tokens ni URLs completas en la auditoría.
+
+Este envío requiere `SMTP_USER`, `SMTP_PASSWORD` y `SMTP_FROM` configurados (además
+de `AUTH_URL` para construir los enlaces). Si SMTP no está disponible, el servidor
+rechaza el envío y no modifica las postulaciones; se puede reintentar luego de
+corregir la configuración. La contraseña SMTP de Gmail debe ser una contraseña de
+aplicación, no la contraseña habitual de la cuenta.
+
+La descarga pública de un documento usa la ruta
+`GET /api/jurados/documentos/[postulanteId]/[campo]` con los parámetros firmados
+`exp` y `t`. Solo se aceptan los campos permitidos y enlaces HMAC vigentes; una
+firma ausente, alterada o vencida responde `401`. Un postulante o documento
+inexistente responde `404`. La respuesta entrega el PDF inline y
+`Cache-Control: private, no-store`; nunca expone rutas de disco, nombres internos
+ni secretos. Ver [la referencia de la API](docs/api/README.md).
+
 ---
 
 ## Desarrollo local

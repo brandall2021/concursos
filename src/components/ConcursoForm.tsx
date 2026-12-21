@@ -117,12 +117,14 @@ export function ConcursoForm({ action, defaultValues, resolucionActual }: Concur
                 <Input
                   label="Nombre"
                   name={`jurado${numero}Nombre`}
+                  id={`jurado${numero}Nombre`}
                   required
                   defaultValue={jurado?.nombre}
                 />
                 <Input
                   label="Apellido"
                   name={`jurado${numero}Apellido`}
+                  id={`jurado${numero}Apellido`}
                   required
                   defaultValue={jurado?.apellido}
                 />
@@ -130,6 +132,7 @@ export function ConcursoForm({ action, defaultValues, resolucionActual }: Concur
               <Input
                 label="Email"
                 name={`jurado${numero}Email`}
+                id={`jurado${numero}Email`}
                 type="email"
                 required
                 defaultValue={jurado?.email}
