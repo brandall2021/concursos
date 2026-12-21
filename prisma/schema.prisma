@@ -102,9 +102,9 @@ model Concurso {
 model Jurado {
   id         String   @id @default(cuid())
   concursoId String
-  nombre     String
-  apellido   String
-  email      String
+   nombre     String   @db.VarChar(120)
+   apellido   String   @db.VarChar(120)
+   email      String   @db.VarChar(254)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   concurso   Concurso @relation(fields: [concursoId], references: [id], onDelete: Cascade)
