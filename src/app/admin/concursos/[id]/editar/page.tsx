@@ -9,7 +9,10 @@ import { aFechaHoraLocalArg } from '@/lib/fecha'
 export default async function EditarConcursoPage({ params }: { params: Promise<{ id: string }> }) {
   await requireUser()
   const { id } = await params
-  const concurso = await prisma.concurso.findUnique({ where: { id } })
+  const concurso = await prisma.concurso.findUnique({
+    where: { id },
+    include: { jurados: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] } },
+  })
   if (!concurso) notFound()
 
   const action = updateConcurso.bind(null, concurso.id)
@@ -44,6 +47,7 @@ export default async function EditarConcursoPage({ params }: { params: Promise<{
           asignatura: concurso.asignatura ?? '',
           fechaApertura: aFechaHoraLocalArg(concurso.fechaApertura),
           fechaCierre: aFechaHoraLocalArg(concurso.fechaCierre),
+          jurados: concurso.jurados.map(({ nombre, apellido, email }) => ({ nombre, apellido, email })),
         }}
       />
     </div>

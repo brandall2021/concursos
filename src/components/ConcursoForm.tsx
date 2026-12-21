@@ -7,6 +7,7 @@ import { Button } from './ui/Button'
 import { FileInput } from './ui/FileInput'
 import { CARGOS, CARGO_LABELS } from '@/lib/concurso-status'
 import { LIMITE_RESOLUCION } from '@/lib/documentos'
+import type { DatosJurado } from '@/lib/jurados'
 
 interface ConcursoFormProps {
   action: (formData: FormData) => Promise<{ error: string } | void>
@@ -20,6 +21,7 @@ interface ConcursoFormProps {
     asignatura: string
     fechaApertura: string
     fechaCierre: string
+    jurados?: DatosJurado[]
   }
   // Resolución ya cargada: solo se pasa al editar, para mostrar el enlace y ofrecer quitarla.
   resolucionActual?: { nombre: string; enlace: string } | null
@@ -100,6 +102,41 @@ export function ConcursoForm({ action, defaultValues, resolucionActual }: Concur
           required
           defaultValue={defaultValues?.fechaCierre}
         />
+      </div>
+      <div className="space-y-4 rounded-md border border-gray-200 bg-slate-50 p-4">
+        <div>
+          <h2 className="text-base font-semibold text-face-blue">Jurados</h2>
+          <p className="mt-1 text-sm text-gray-500">Ingresá los datos de los tres jurados del concurso.</p>
+        </div>
+        {[1, 2, 3].map((numero) => {
+          const jurado = defaultValues?.jurados?.[numero - 1]
+          return (
+            <fieldset key={numero} className="space-y-3 rounded-md border border-gray-200 bg-white p-4">
+              <legend className="px-1 text-sm font-semibold text-gray-700">Jurado {numero}</legend>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  label="Nombre"
+                  name={`jurado${numero}Nombre`}
+                  required
+                  defaultValue={jurado?.nombre}
+                />
+                <Input
+                  label="Apellido"
+                  name={`jurado${numero}Apellido`}
+                  required
+                  defaultValue={jurado?.apellido}
+                />
+              </div>
+              <Input
+                label="Email"
+                name={`jurado${numero}Email`}
+                type="email"
+                required
+                defaultValue={jurado?.email}
+              />
+            </fieldset>
+          )
+        })}
       </div>
       <div className="space-y-3 rounded-md border border-gray-200 bg-slate-50 p-4">
         <FileInput
