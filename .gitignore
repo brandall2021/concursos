@@ -36,6 +36,7 @@ yarn-error.log*
 
 # uploads (documentación de postulantes)
 /uploads
+/.superpowers
 
 # vercel
 .vercel
