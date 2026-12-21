@@ -29,3 +29,10 @@ Completed.
 
 - The database cannot independently enforce “at most three” rows with a simple PostgreSQL row constraint; application validation and the transactional replacement/create paths enforce the required cardinality.
 - The existing Vitest discovery can include a separate worktree when invoked without `--root`; verification used the repository root explicitly.
+
+## Review fix — Prisma column annotations
+
+- Updated `Jurado.nombre` and `Jurado.apellido` to `@db.VarChar(120)`.
+- Updated `Jurado.email` to `@db.VarChar(254)`.
+- Fix commit: `663cb27` — `Alinear tipos Prisma de jurados`.
+- Verification: targeted jurado/action tests passed (**2 test files, 19 tests**); `DATABASE_URL='postgresql://localhost/test' npx prisma validate` passed; `git diff --check` passed.
