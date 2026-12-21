@@ -142,7 +142,7 @@ git commit -m "Agregar jurados al formulario de concursos"
 **Files:**
 - Create: `src/lib/enlaces-jurados.ts`
 - Test: `src/lib/enlaces-jurados.test.ts`
-- Create: `src/app/api/jurados/documentos/[postulanteId]/[campo]/route.ts`
+- Create: `src/app/api/jurados/documentos/[concursoId]/[postulanteId]/[campo]/route.ts`
 
 **Interfaces:**
 - `const VIGENCIA_JURADOS_MS = 20 * 24 * 60 * 60 * 1000`

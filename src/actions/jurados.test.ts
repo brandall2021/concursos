@@ -49,7 +49,7 @@ const concurso = {
     id: 'postulante-1', codigoInscripcion: 'INS-1', apellidos: 'Pérez', nombres: 'Ana',
     dni: '123', email: 'ana@example.test', fechaInscripcion: new Date('2026-01-01T01:00:00Z'),
     solicitudPath: 'solicitud.pdf', dniPath: 'dni.pdf', cvPath: 'cv.pdf',
-    antecedentesPath: 'antecedentes.pdf', formularioJtpPath: null,
+    antecedentesPath: 'antecedentes.pdf', formularioJtpPath: 'formulario-jtp.pdf',
   }],
 }
 
@@ -84,6 +84,16 @@ describe('enviarPostulacionesAJurados', () => {
     mockFindUnique.mockResolvedValueOnce(valor)
     const resultado = await enviarPostulacionesAJurados('concurso-1')
     expect(resultado).toEqual({ error: expect.stringContaining(error) })
+    expect(mockEnviar).not.toHaveBeenCalled()
+  })
+
+  it('rechaza sin documentos requeridos antes de enviar', async () => {
+    mockFindUnique.mockResolvedValueOnce({
+      ...concurso,
+      postulantes: [{ ...concurso.postulantes[0], formularioJtpPath: null }],
+    })
+    const resultado = await enviarPostulacionesAJurados('concurso-1')
+    expect(resultado).toEqual({ error: expect.stringContaining('formularioJtp') })
     expect(mockEnviar).not.toHaveBeenCalled()
   })
 
@@ -128,7 +138,7 @@ describe('enviarPostulacionesAJurados', () => {
     expect(mockFindUnique).toHaveBeenCalledTimes(2)
     expect(mockConstructedEmails).toHaveLength(2)
     expect(mockConstructedEmails[0]).not.toBe(mockConstructedEmails[1])
-    expect(mockConstructedEmails[0]).toMatch(/\/api\/jurados\/documentos\/postulante-1\/solicitud\?exp=\d+&t=[0-9a-f]{64}/)
+    expect(mockConstructedEmails[0]).toMatch(/\/api\/jurados\/documentos\/concurso-1\/postulante-1\/solicitud\?exp=\d+&n=.+&t=[0-9a-f]{64}/)
     expect(mockConstructedEmails[0]).not.toContain('test-secret')
     expect(JSON.stringify(mockRegistrar.mock.calls)).not.toContain('t=')
   })

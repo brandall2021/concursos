@@ -23,8 +23,8 @@ describe('GET /api/jurados/documentos', () => {
 
   it('rechaza antes de consultar la base con un token inválido', async () => {
     const response = await GET(
-      new Request('https://ejemplo.test/api/jurados/documentos/p-1/cv?exp=123&t=incorrecto'),
-      { params: Promise.resolve({ postulanteId: 'p-1', campo: 'cv' }) }
+      new Request('https://ejemplo.test/api/jurados/documentos/c-1/p-1/cv?exp=123&t=incorrecto'),
+      { params: Promise.resolve({ concursoId: 'c-1', postulanteId: 'p-1', campo: 'cv' }) }
     )
 
     expect(response.status).toBe(401)
@@ -33,13 +33,13 @@ describe('GET /api/jurados/documentos', () => {
 
   it('devuelve el PDF inline y no expone la ruta almacenada', async () => {
     const ahora = Date.parse('2026-12-21T00:00:00Z')
-    const url = new URL(urlDocumentoJurado('https://ejemplo.test', 'p-1', 'cv', ahora))
-    findUnique.mockResolvedValue({ id: 'p-1', dni: '123', cvPath: 'p-1/cv.pdf' })
+    const url = new URL(urlDocumentoJurado('https://ejemplo.test', 'c-1', 'p-1', 'cv', 'nonce-1', ahora))
+    findUnique.mockResolvedValue({ id: 'p-1', concursoId: 'c-1', dni: '123', cvPath: 'p-1/cv.pdf' })
     leerPdf.mockResolvedValue(Buffer.from('%PDF-test'))
 
     const response = await GET(
       new Request(url),
-      { params: Promise.resolve({ postulanteId: 'p-1', campo: 'cv' }) }
+      { params: Promise.resolve({ concursoId: 'c-1', postulanteId: 'p-1', campo: 'cv' }) }
     )
 
     expect(response.status).toBe(200)
@@ -52,12 +52,26 @@ describe('GET /api/jurados/documentos', () => {
 
   it('devuelve 404 cuando el postulante no existe', async () => {
     const exp = Date.now() + 20 * 24 * 60 * 60 * 1000
-    const token = crearTokenDocumento({ postulanteId: 'missing', campo: 'cv', exp })
+    const token = crearTokenDocumento({ concursoId: 'c-1', postulanteId: 'missing', campo: 'cv', exp, nonce: 'nonce-1' })
     findUnique.mockResolvedValue(null)
 
     const response = await GET(
-      new Request(`https://ejemplo.test/api/jurados/documentos/missing/cv?exp=${exp}&t=${token}`),
-      { params: Promise.resolve({ postulanteId: 'missing', campo: 'cv' }) }
+      new Request(`https://ejemplo.test/api/jurados/documentos/c-1/missing/cv?exp=${exp}&n=nonce-1&t=${token}`),
+      { params: Promise.resolve({ concursoId: 'c-1', postulanteId: 'missing', campo: 'cv' }) }
+    )
+
+    expect(response.status).toBe(404)
+    expect(leerPdf).not.toHaveBeenCalled()
+  })
+
+  it('rechaza la relación con otro concurso antes de leer el archivo', async () => {
+    const ahora = Date.now()
+    const url = new URL(urlDocumentoJurado('https://ejemplo.test', 'c-1', 'p-1', 'cv', 'nonce-1', ahora))
+    findUnique.mockResolvedValue({ id: 'p-1', concursoId: 'c-2', cvPath: 'p-1/cv.pdf' })
+
+    const response = await GET(
+      new Request(url),
+      { params: Promise.resolve({ concursoId: 'c-1', postulanteId: 'p-1', campo: 'cv' }) }
     )
 
     expect(response.status).toBe(404)

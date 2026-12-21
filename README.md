@@ -182,8 +182,8 @@ corregir la configuración. La contraseña SMTP de Gmail debe ser una contraseñ
 aplicación, no la contraseña habitual de la cuenta.
 
 La descarga pública de un documento usa la ruta
-`GET /api/jurados/documentos/[postulanteId]/[campo]` con los parámetros firmados
-`exp` y `t`. Solo se aceptan los campos permitidos y enlaces HMAC vigentes; una
+`GET /api/jurados/documentos/[concursoId]/[postulanteId]/[campo]` con los parámetros firmados
+`exp`, `n` y `t`. Solo se aceptan los campos permitidos y enlaces HMAC vigentes; una
 firma ausente, alterada o vencida responde `401`. Un postulante o documento
 inexistente responde `404`. La respuesta entrega el PDF inline y
 `Cache-Control: private, no-store`; nunca expone rutas de disco, nombres internos

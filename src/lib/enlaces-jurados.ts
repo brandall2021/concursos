@@ -18,29 +18,33 @@ function esCampoDocumento(campo: string): campo is CampoDocumentoAuxiliar {
   return CAMPOS_DOCUMENTO_AUXILIAR.includes(campo as CampoDocumentoAuxiliar)
 }
 
-function payload(input: { postulanteId: string; campo: string; exp: number }): string {
-  return `${VERSION}:${input.postulanteId}:${input.campo}:${input.exp}`
+function payload(input: { concursoId: string; postulanteId: string; campo: string; exp: number; nonce: string }): string {
+  return `${VERSION}:${input.concursoId}:${input.postulanteId}:${input.campo}:${input.exp}:${input.nonce}`
 }
 
 export function crearTokenDocumento(input: {
+  concursoId: string
   postulanteId: string
   campo: CampoDocumentoAuxiliar
   exp: number
+  nonce: string
 }): string {
-  if (!esCampoDocumento(input.campo) || !Number.isSafeInteger(input.exp)) {
+  if (!input.concursoId || !input.postulanteId || !input.nonce || !esCampoDocumento(input.campo) || !Number.isSafeInteger(input.exp)) {
     throw new Error('Datos de enlace de documento no válidos')
   }
   return createHmac('sha256', secret()).update(payload(input)).digest('hex')
 }
 
 export function verificarTokenDocumento(input: {
+  concursoId: string
   postulanteId: string
   campo: string
   exp: string
   token: string
+  nonce: string
   ahora?: number
 }): boolean {
-  if (!esCampoDocumento(input.campo) || !/^\d+$/.test(input.exp)) return false
+  if (!input.concursoId || !input.postulanteId || !input.nonce || !esCampoDocumento(input.campo) || !/^\d+$/.test(input.exp)) return false
 
   const exp = Number(input.exp)
   if (!Number.isSafeInteger(exp) || (input.ahora ?? Date.now()) >= exp) return false
@@ -50,9 +54,11 @@ export function verificarTokenDocumento(input: {
   try {
     esperado = Buffer.from(
       createHmac('sha256', secret()).update(payload({
+        concursoId: input.concursoId,
         postulanteId: input.postulanteId,
         campo: input.campo,
         exp,
+        nonce: input.nonce,
       })).digest('hex'),
       'hex'
     )
@@ -66,17 +72,20 @@ export function verificarTokenDocumento(input: {
 
 export function urlDocumentoJurado(
   baseUrl: string,
+  concursoId: string,
   postulanteId: string,
   campo: CampoDocumentoAuxiliar,
+  nonce: string,
   ahora = Date.now()
 ): string {
   const exp = ahora + VIGENCIA_JURADOS_MS
-  const token = crearTokenDocumento({ postulanteId, campo, exp })
+  const token = crearTokenDocumento({ concursoId, postulanteId, campo, exp, nonce })
   const url = new URL(
-    `/api/jurados/documentos/${encodeURIComponent(postulanteId)}/${encodeURIComponent(campo)}`,
+    `/api/jurados/documentos/${encodeURIComponent(concursoId)}/${encodeURIComponent(postulanteId)}/${encodeURIComponent(campo)}`,
     `${baseUrl.replace(/\/$/, '')}/`
   )
   url.searchParams.set('exp', String(exp))
+  url.searchParams.set('n', nonce)
   url.searchParams.set('t', token)
   return url.toString()
 }

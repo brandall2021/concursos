@@ -27,6 +27,8 @@ export type JuradoMailInput = {
   jurados: { nombre: string; apellido: string; email: string }[]
   postulantes: PostulanteMailData[]
   baseUrl: string
+  concursoId: string
+  nonce: string
 }
 
 const DOCUMENTOS: {
@@ -45,11 +47,11 @@ function fechaParaCorreo(fecha: Date | string): string {
   return fecha instanceof Date ? fechaHoraArg(fecha) : fecha
 }
 
-function enlaceDocumentos(postulante: PostulanteMailData, baseUrl: string): string[] {
+function enlaceDocumentos(postulante: PostulanteMailData, input: Pick<JuradoMailInput, 'baseUrl' | 'concursoId' | 'nonce'>): string[] {
   return DOCUMENTOS
     .filter(({ propiedad }) => Boolean(postulante[propiedad]))
     .map(({ campo, propiedad, etiqueta }) =>
-      `- ${etiqueta}: ${urlDocumentoJurado(baseUrl, postulante.id, campo)}`)
+      `- ${etiqueta}: ${urlDocumentoJurado(input.baseUrl, input.concursoId, postulante.id, campo, input.nonce)}`)
 }
 
 export function construirCorreoJurados(input: JuradoMailInput): {
@@ -64,7 +66,7 @@ export function construirCorreoJurados(input: JuradoMailInput): {
     `Código: ${postulante.codigoInscripcion}`,
     `Fecha de inscripción: ${fechaParaCorreo(postulante.fechaInscripcion)}`,
     'Documentos:',
-    ...enlaceDocumentos(postulante, input.baseUrl),
+     ...enlaceDocumentos(postulante, input),
   ].join('\n')).join('\n\n')
 
   return {

@@ -85,7 +85,10 @@ export default async function AdminConcursosPage({
 
   const concursos = await prisma.concurso.findMany({
     where,
-    include: { _count: { select: { postulantes: true } } },
+    include: {
+      _count: { select: { postulantes: true } },
+      jurados: { select: { nombre: true, apellido: true, email: true }, orderBy: { createdAt: 'asc' } },
+    },
     orderBy: { fechaApertura: 'desc' },
   })
 
@@ -156,6 +159,12 @@ export default async function AdminConcursosPage({
                       <p className="mt-2 text-xs text-gray-500">
                         {fechaHoraArg(concurso.fechaApertura)} a {fechaHoraArg(concurso.fechaCierre)}
                       </p>
+                      <div className="mt-2 text-xs text-gray-600">
+                        <span className="font-semibold">Jurados:</span>{' '}
+                        {concurso.jurados.length
+                          ? concurso.jurados.map((jurado) => `${jurado.nombre} ${jurado.apellido} (${jurado.email})`).join(' · ')
+                          : 'Sin jurados'}
+                      </div>
                     </div>
                     <div>
                       <ConcursoStatusBadge fechaApertura={concurso.fechaApertura} fechaCierre={concurso.fechaCierre} />

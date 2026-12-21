@@ -39,6 +39,8 @@ const input: JuradoMailInput = {
   ],
   postulantes: [postulante],
   baseUrl: 'https://concursos.example.test',
+  concursoId: 'concurso-1',
+  nonce: 'nonce-1',
 }
 
 describe('correo a jurados', () => {

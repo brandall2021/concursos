@@ -9,7 +9,7 @@ export function EnviarJuradosButton({ concursoId }: { concursoId: string }) {
   const [mensaje, setMensaje] = useState('')
 
   async function enviar() {
-    if (!window.confirm('¿Enviar las postulaciones a los tres jurados? Se generarán enlaces nuevos.')) return
+    if (!window.confirm('¿Enviar las postulaciones a los tres jurados? Se enviarán datos personales y documentos PDF por correo electrónico de forma confidencial. Se generarán enlaces nuevos.')) return
     setEstado('pending')
     setMensaje('')
     try {

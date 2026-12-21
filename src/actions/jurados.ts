@@ -8,6 +8,7 @@ import { enviarCorreoJurados } from '@/lib/jurados-email'
 import { prisma } from '@/lib/prisma'
 import { getConcursoEstado, isConcursoActivo } from '@/lib/concurso-status'
 import { VIGENCIA_JURADOS_MS } from '@/lib/enlaces-jurados'
+import crypto from 'node:crypto'
 
 export type EnviarJuradosResult =
   | { success: true; cantidadPostulantes: number }
@@ -51,6 +52,26 @@ export async function enviarPostulacionesAJurados(concursoId: string): Promise<E
   }
   if (concurso.postulantes.length === 0) return { error: 'El concurso no tiene postulantes' }
   if (concurso.jurados.length !== 3) return { error: 'El concurso debe tener exactamente tres jurados' }
+  const camposFaltantes = concurso.postulantes.flatMap((postulante) => {
+    const requeridos = concurso.cargo === 'JTP'
+      ? [
+          ['solicitud', postulante.solicitudPath],
+          ['dniArchivo', postulante.dniPath],
+          ['cv', postulante.cvPath],
+          ['antecedentes', postulante.antecedentesPath],
+          ['formularioJtp', postulante.formularioJtpPath],
+        ]
+      : [
+          ['solicitud', postulante.solicitudPath],
+          ['dniArchivo', postulante.dniPath],
+          ['cv', postulante.cvPath],
+          ['antecedentes', postulante.antecedentesPath],
+        ]
+    return requeridos.filter(([, path]) => !path).map(([campo]) => `${postulante.codigoInscripcion}: ${campo}`)
+  })
+  if (camposFaltantes.length > 0) {
+    return { error: `Faltan documentos requeridos: ${camposFaltantes.join(', ')}` }
+  }
   if (!smtpConfigurado()) return { error: 'El servicio de correo SMTP no está configurado' }
   const publicUrl = process.env.AUTH_URL?.trim()
   if (!publicUrl) return { error: 'No está configurada la URL pública AUTH_URL para los enlaces de jurados' }
@@ -65,6 +86,8 @@ export async function enviarPostulacionesAJurados(concursoId: string): Promise<E
       jurados: concurso.jurados,
       postulantes: concurso.postulantes,
       baseUrl: publicUrl,
+      concursoId: concurso.id,
+      nonce: crypto.randomUUID(),
     })
   } catch (error) {
     console.error(`[jurados] No se pudo enviar el correo del concurso ${concurso.id}:`, error)
