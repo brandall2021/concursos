@@ -48,10 +48,23 @@ export type ComprobanteMail = {
   comprobanteUrl?: string
 }
 
-export async function enviarComprobantePorEmail(mail: ComprobanteMail): Promise<void> {
-  const transport = getTransport()
-  const from = process.env.SMTP_FROM!
+export type CorreoTexto = {
+  to: string[]
+  subject: string
+  text: string
+}
 
+export async function enviarCorreoTexto(mail: CorreoTexto): Promise<void> {
+  const transport = getTransport()
+  await transport.sendMail({
+    from: process.env.SMTP_FROM!,
+    to: mail.to,
+    subject: mail.subject,
+    text: mail.text,
+  })
+}
+
+export async function enviarComprobantePorEmail(mail: ComprobanteMail): Promise<void> {
   const cuerpo = [
     `Hola ${mail.nombrePostulante},`,
     '',
@@ -67,8 +80,9 @@ export async function enviarComprobantePorEmail(mail: ComprobanteMail): Promise<
     .filter((l) => l !== undefined)
     .join('\n')
 
+  const transport = getTransport()
   await transport.sendMail({
-    from,
+    from: process.env.SMTP_FROM!,
     to: mail.to,
     subject: `Comprobante de inscripción — Expte. ${mail.numeroExpediente}`,
     text: cuerpo,
