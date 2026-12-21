@@ -37,4 +37,19 @@ Implementada la acción administrativa `enviarPostulacionesAJurados` y su botón
 
 ## Notas
 
-La URL base se toma de `NEXTAUTH_URL`, luego `APP_URL`, con `http://localhost:3000` como fallback local. No se modificó la configuración SMTP ni se crearon enlaces públicos permanentes.
+La URL base se toma exclusivamente de `AUTH_URL`; sin esa configuración la acción devuelve un error y no envía. No se modificó la configuración SMTP ni se crearon enlaces públicos permanentes.
+
+## Informe de corrección de revisión
+
+- Se eliminó el fallback a `localhost` y las variables alternativas para los enlaces firmados.
+- La acción ahora usa exclusivamente `AUTH_URL`, la variable canónica del proyecto para sesiones y enlaces firmados.
+- Si `AUTH_URL` falta o está vacía, la acción devuelve un error claro antes de enviar.
+- Se fortaleció la prueba de fresh-send: construye los dos correos, verifica que sus URLs firmadas/tokens sean distintos y confirma que el secreto y los tokens no aparecen en auditoría.
+- Se agregó cobertura para la ausencia de `AUTH_URL`.
+
+### Verificación de la corrección
+
+- `npm test -- src/actions/jurados.test.ts`: 1 archivo, 9 tests aprobados.
+- `npm test`: 23 archivos, 170 tests aprobados.
+- `npx tsc --noEmit`: aprobado.
+- `npm run build`: aprobado.

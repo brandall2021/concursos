@@ -13,10 +13,6 @@ export type EnviarJuradosResult =
   | { success: true; cantidadPostulantes: number }
   | { error: string }
 
-function baseUrl(): string {
-  return process.env.NEXTAUTH_URL ?? process.env.APP_URL ?? 'http://localhost:3000'
-}
-
 export async function enviarPostulacionesAJurados(concursoId: string): Promise<EnviarJuradosResult> {
   const session = await requireAdmin()
   if (typeof concursoId !== 'string' || !concursoId.trim()) {
@@ -56,6 +52,8 @@ export async function enviarPostulacionesAJurados(concursoId: string): Promise<E
   if (concurso.postulantes.length === 0) return { error: 'El concurso no tiene postulantes' }
   if (concurso.jurados.length !== 3) return { error: 'El concurso debe tener exactamente tres jurados' }
   if (!smtpConfigurado()) return { error: 'El servicio de correo SMTP no está configurado' }
+  const publicUrl = process.env.AUTH_URL?.trim()
+  if (!publicUrl) return { error: 'No está configurada la URL pública AUTH_URL para los enlaces de jurados' }
 
   try {
     await enviarCorreoJurados({
@@ -66,7 +64,7 @@ export async function enviarPostulacionesAJurados(concursoId: string): Promise<E
       },
       jurados: concurso.jurados,
       postulantes: concurso.postulantes,
-      baseUrl: baseUrl(),
+      baseUrl: publicUrl,
     })
   } catch (error) {
     console.error(`[jurados] No se pudo enviar el correo del concurso ${concurso.id}:`, error)

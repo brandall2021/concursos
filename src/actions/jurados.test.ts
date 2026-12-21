@@ -6,19 +6,24 @@ const {
   mockEnviar,
   mockRegistrar,
   mockRevalidate,
+  mockConstructedEmails,
 } = vi.hoisted(() => ({
   mockRequireAdmin: vi.fn(),
   mockFindUnique: vi.fn(),
   mockEnviar: vi.fn(),
   mockRegistrar: vi.fn(),
   mockRevalidate: vi.fn(),
+  mockConstructedEmails: [] as string[],
 }))
 
 vi.mock('@/lib/guards', () => ({ requireAdmin: mockRequireAdmin }))
 vi.mock('@/lib/prisma', () => ({
   prisma: { concurso: { findUnique: mockFindUnique } },
 }))
-vi.mock('@/lib/jurados-email', () => ({ enviarCorreoJurados: mockEnviar }))
+vi.mock('@/lib/jurados-email', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/jurados-email')>()
+  return { ...actual, enviarCorreoJurados: mockEnviar }
+})
 vi.mock('@/lib/email', () => ({ smtpConfigurado: vi.fn(() => true) }))
 vi.mock('@/lib/auditoria', () => ({
   actorDeSesion: vi.fn(() => ({ id: 'admin-1', email: 'admin@example.test' })),
@@ -52,7 +57,13 @@ beforeEach(() => {
   vi.clearAllMocks()
   mockRequireAdmin.mockResolvedValue({ user: { id: 'admin-1', email: 'admin@example.test', role: 'ADMIN' } })
   mockFindUnique.mockResolvedValue(concurso)
-  mockEnviar.mockResolvedValue(undefined)
+  vi.stubEnv('AUTH_URL', 'https://concursos.example.test')
+  vi.stubEnv('AUTH_SECRET', 'test-secret')
+  mockConstructedEmails.length = 0
+  mockEnviar.mockImplementation(async (input) => {
+    const { construirCorreoJurados } = await import('@/lib/jurados-email')
+    mockConstructedEmails.push(construirCorreoJurados(input).text)
+  })
   mockRegistrar.mockResolvedValue(undefined)
 })
 
@@ -73,6 +84,13 @@ describe('enviarPostulacionesAJurados', () => {
     mockFindUnique.mockResolvedValueOnce(valor)
     const resultado = await enviarPostulacionesAJurados('concurso-1')
     expect(resultado).toEqual({ error: expect.stringContaining(error) })
+    expect(mockEnviar).not.toHaveBeenCalled()
+  })
+
+  it('rechaza un envío sin URL pública configurada', async () => {
+    vi.stubEnv('AUTH_URL', '')
+    const resultado = await enviarPostulacionesAJurados('concurso-1')
+    expect(resultado).toEqual({ error: expect.stringContaining('AUTH_URL') })
     expect(mockEnviar).not.toHaveBeenCalled()
   })
 
@@ -101,10 +119,18 @@ describe('enviarPostulacionesAJurados', () => {
   })
 
   it('construye el envío completo nuevamente en cada invocación', async () => {
+    let now = Date.parse('2026-12-21T00:00:00Z')
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => ++now)
     await enviarPostulacionesAJurados('concurso-1')
     await enviarPostulacionesAJurados('concurso-1')
+    clock.mockRestore()
     expect(mockEnviar).toHaveBeenCalledTimes(2)
     expect(mockFindUnique).toHaveBeenCalledTimes(2)
+    expect(mockConstructedEmails).toHaveLength(2)
+    expect(mockConstructedEmails[0]).not.toBe(mockConstructedEmails[1])
+    expect(mockConstructedEmails[0]).toMatch(/\/api\/jurados\/documentos\/postulante-1\/solicitud\?exp=\d+&t=[0-9a-f]{64}/)
+    expect(mockConstructedEmails[0]).not.toContain('test-secret')
+    expect(JSON.stringify(mockRegistrar.mock.calls)).not.toContain('t=')
   })
 
   it('devuelve error SMTP sin modificar postulantes ni auditar', async () => {
