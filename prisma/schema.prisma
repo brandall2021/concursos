@@ -96,6 +96,20 @@ model Concurso {
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
   postulantes          Postulante[]
+  jurados              Jurado[]
+}
+
+model Jurado {
+  id         String   @id @default(cuid())
+  concursoId String
+  nombre     String
+  apellido   String
+  email      String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  concurso   Concurso @relation(fields: [concursoId], references: [id], onDelete: Cascade)
+
+  @@index([concursoId])
 }
 
 model Postulante {

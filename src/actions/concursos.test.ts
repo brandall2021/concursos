@@ -5,6 +5,9 @@ const {
   mockUpdate,
   mockFindUnique,
   mockDelete,
+  mockTransaction,
+  mockJuradoDeleteMany,
+  mockJuradoCreateMany,
   mockGuardarPdf,
   mockBorrarPdf,
 } = vi.hoisted(() => ({
@@ -12,6 +15,9 @@ const {
   mockUpdate: vi.fn(),
   mockFindUnique: vi.fn(),
   mockDelete: vi.fn(),
+  mockTransaction: vi.fn(),
+  mockJuradoDeleteMany: vi.fn(),
+  mockJuradoCreateMany: vi.fn(),
   mockGuardarPdf: vi.fn(),
   mockBorrarPdf: vi.fn(),
 }))
@@ -32,6 +38,11 @@ vi.mock('@/lib/prisma', () => ({
       findUnique: mockFindUnique,
       delete: mockDelete,
     },
+    jurado: {
+      deleteMany: mockJuradoDeleteMany,
+      createMany: mockJuradoCreateMany,
+    },
+    $transaction: mockTransaction,
     auditLog: { create: vi.fn().mockResolvedValue({}) },
   },
 }))
@@ -63,6 +74,15 @@ function makeFormData(overrides: Record<string, unknown> = {}) {
     dedicacion: 'Semiexclusiva',
     fechaApertura: '2026-11-01T09:00',
     fechaCierre: '2026-11-20T09:00',
+    jurado1Nombre: 'Ana',
+    jurado1Apellido: 'Pérez',
+    jurado1Email: 'ANA@example.com',
+    jurado2Nombre: 'Luis',
+    jurado2Apellido: 'Sosa',
+    jurado2Email: 'luis@example.com',
+    jurado3Nombre: 'Marta',
+    jurado3Apellido: 'Díaz',
+    jurado3Email: 'marta@example.com',
     ...overrides,
   }
   return {
@@ -78,6 +98,14 @@ beforeEach(() => {
   mockGuardarPdf.mockResolvedValue(undefined)
   mockBorrarPdf.mockResolvedValue(undefined)
   mockDelete.mockResolvedValue({})
+  mockJuradoDeleteMany.mockResolvedValue({})
+  mockJuradoCreateMany.mockResolvedValue({ count: 3 })
+  mockTransaction.mockImplementation(async (callback: any) =>
+    callback({
+      concurso: { create: mockCreate, update: mockUpdate },
+      jurado: { deleteMany: mockJuradoDeleteMany, createMany: mockJuradoCreateMany },
+    })
+  )
 })
 
 describe('createConcurso', () => {
@@ -90,6 +118,13 @@ describe('createConcurso', () => {
         area: null,
         catedra: null,
         asignatura: null,
+        jurados: {
+          create: [
+            { nombre: 'Ana', apellido: 'Pérez', email: 'ana@example.com' },
+            { nombre: 'Luis', apellido: 'Sosa', email: 'luis@example.com' },
+            { nombre: 'Marta', apellido: 'Díaz', email: 'marta@example.com' },
+          ],
+        },
       }),
       select: { id: true, numeroExpediente: true },
     })
@@ -129,6 +164,13 @@ describe('createConcurso', () => {
     })
     expect(mockCreate).not.toHaveBeenCalled()
   })
+
+  it('rechaza una cantidad distinta de tres jurados antes de crear', async () => {
+    const resultado = await createConcurso(makeFormData({ jurado3Email: '' }))
+    expect(resultado).toEqual({ error: expect.stringContaining('email') })
+    expect(mockCreate).not.toHaveBeenCalled()
+    expect(mockTransaction).not.toHaveBeenCalled()
+  })
 })
 
 describe('updateConcurso', () => {
@@ -151,6 +193,25 @@ describe('updateConcurso', () => {
     await updateConcurso('con-1', makeFormData())
     expect(mockBorrarPdf).not.toHaveBeenCalled()
     expect(mockUpdate).toHaveBeenCalledTimes(1)
+  })
+
+  it('reemplaza los tres jurados dentro de la transacción', async () => {
+    await updateConcurso('con-1', makeFormData())
+    expect(mockJuradoDeleteMany).toHaveBeenCalledWith({ where: { concursoId: 'con-1' } })
+    expect(mockJuradoCreateMany).toHaveBeenCalledWith({
+      data: [
+        { concursoId: 'con-1', nombre: 'Ana', apellido: 'Pérez', email: 'ana@example.com' },
+        { concursoId: 'con-1', nombre: 'Luis', apellido: 'Sosa', email: 'luis@example.com' },
+        { concursoId: 'con-1', nombre: 'Marta', apellido: 'Díaz', email: 'marta@example.com' },
+      ],
+    })
+  })
+
+  it('rechaza jurados inválidos antes de consultar el concurso', async () => {
+    const resultado = await updateConcurso('con-1', makeFormData({ jurado1Nombre: '' }))
+    expect(resultado).toEqual({ error: expect.stringContaining('nombre') })
+    expect(mockFindUnique).not.toHaveBeenCalled()
+    expect(mockTransaction).not.toHaveBeenCalled()
   })
 
   it('no escribe disco si el concurso no existe', async () => {

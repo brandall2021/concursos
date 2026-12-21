@@ -9,6 +9,7 @@ import { borrarPdf, CAMPOS_DOCUMENTO, limpiarArchivos, eliminarCarpetaPostulante
 import { rutaResolucionRelativa, validarResolucionPdf } from '@/lib/resoluciones'
 import { parsearFechaHoraArg } from '@/lib/fecha'
 import { actorDeSesion, registrarAuditoria, type Actor } from '@/lib/auditoria'
+import { parsearJurados, validarJurados } from '@/lib/jurados'
 
 export type ConcursoActionResult = { error: string } | void
 
@@ -138,14 +139,16 @@ export async function createConcurso(formData: FormData): Promise<ConcursoAction
   const actor = actorDeSesion(await requireUser())
   const datos = parsear(formData)
   if ('error' in datos) return datos
+  const resultadoJurados = validarJurados(parsearJurados(formData))
+  if (!resultadoJurados.ok) return { error: resultadoJurados.error }
 
   const resolucion = await validarResolucionPdf(formData.get('resolucion'))
   if (!resolucion.ok) return { error: resolucion.error }
 
-  const concurso = await prisma.concurso.create({
-    data: datos,
+  const concurso = await prisma.$transaction((tx) => tx.concurso.create({
+    data: { ...datos, jurados: { create: resultadoJurados.jurados } },
     select: { id: true, numeroExpediente: true },
-  })
+  }))
 
   if (resolucion.file) {
     const error = await reemplazarResolucion(concurso.id, resolucion.file, resolucion.nombre, null, actor)
@@ -180,6 +183,8 @@ export async function updateConcurso(id: string, formData: FormData): Promise<Co
   const actor = actorDeSesion(await requireUser())
   const datos = parsear(formData)
   if ('error' in datos) return datos
+  const resultadoJurados = validarJurados(parsearJurados(formData))
+  if (!resultadoJurados.ok) return { error: resultadoJurados.error }
 
   const concurso = await prisma.concurso.findUnique({
     where: { id },
@@ -190,7 +195,13 @@ export async function updateConcurso(id: string, formData: FormData): Promise<Co
   const resolucion = await validarResolucionPdf(formData.get('resolucion'))
   if (!resolucion.ok) return { error: resolucion.error }
 
-  await prisma.concurso.update({ where: { id }, data: datos })
+  await prisma.$transaction(async (tx) => {
+    await tx.concurso.update({ where: { id }, data: datos })
+    await tx.jurado.deleteMany({ where: { concursoId: id } })
+    await tx.jurado.createMany({
+      data: resultadoJurados.jurados.map((jurado) => ({ concursoId: id, ...jurado })),
+    })
+  })
 
   await registrarAuditoria({
     accion: 'EDITAR',
