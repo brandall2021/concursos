@@ -84,6 +84,9 @@ model Concurso {
   asignatura           String?
   fechaApertura        DateTime
   fechaCierre          DateTime
+  cerradoEn            DateTime?
+  documentosPublicos   Boolean        @default(false)
+  documentosPublicosVersion Int        @default(0)
   // Resolución que crea el llamado: PDF cargado junto con el alta y enlazado en la página principal.
   // A diferencia del resultado, no necesita marca de publicación: el llamado ya es público al crearse.
   resolucionPath       String?

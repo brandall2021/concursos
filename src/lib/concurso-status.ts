@@ -25,7 +25,9 @@ export function getConcursoEstado(
 export function isConcursoActivo(concurso: {
   fechaApertura: Date
   fechaCierre: Date
+  cerradoEn?: Date | null
 }): boolean {
+  if (concurso.cerradoEn) return false
   return getConcursoEstado(concurso) === 'activo'
 }
 

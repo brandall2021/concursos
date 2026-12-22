@@ -10,6 +10,7 @@ const {
   mockJuradoCreateMany,
   mockGuardarPdf,
   mockBorrarPdf,
+  mockRequireAdmin,
 } = vi.hoisted(() => ({
   mockCreate: vi.fn(),
   mockUpdate: vi.fn(),
@@ -20,13 +21,14 @@ const {
   mockJuradoCreateMany: vi.fn(),
   mockGuardarPdf: vi.fn(),
   mockBorrarPdf: vi.fn(),
+  mockRequireAdmin: vi.fn(),
 }))
 
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('next/navigation', () => ({ redirect: vi.fn() }))
 
 vi.mock('@/lib/guards', () => ({
-  requireAdmin: vi.fn().mockResolvedValue(null),
+  requireAdmin: mockRequireAdmin,
   requireUser: vi.fn().mockResolvedValue(null),
 }))
 
@@ -56,7 +58,7 @@ vi.mock('@/lib/uploads', async () => {
   }
 })
 
-import { createConcurso, updateConcurso } from './concursos'
+import { cerrarConcurso, createConcurso, habilitarDocumentosPublicos, inhabilitarDocumentosPublicos, updateConcurso } from './concursos'
 
 const pdf = (nombre = 'resolucion.pdf') =>
   ({
@@ -97,6 +99,7 @@ beforeEach(() => {
   mockFindUnique.mockResolvedValue({ id: 'con-1', resolucionPath: 'resoluciones/con-1-1.pdf' })
   mockGuardarPdf.mockResolvedValue(undefined)
   mockBorrarPdf.mockResolvedValue(undefined)
+  mockRequireAdmin.mockResolvedValue(null)
   mockDelete.mockResolvedValue({})
   mockJuradoDeleteMany.mockResolvedValue({})
   mockJuradoCreateMany.mockResolvedValue({ count: 3 })
@@ -106,6 +109,71 @@ beforeEach(() => {
       jurado: { deleteMany: mockJuradoDeleteMany, createMany: mockJuradoCreateMany },
     })
   )
+})
+
+describe('cierre y visibilidad de documentos', () => {
+  it('cierra un concurso vencido y registra la auditoría', async () => {
+    mockFindUnique.mockResolvedValueOnce({
+      id: 'con-1',
+      fechaCierre: new Date(Date.now() - 60_000),
+      cerradoEn: null,
+    })
+
+    await cerrarConcurso('con-1')
+
+    expect(mockUpdate).toHaveBeenCalledWith({
+      where: { id: 'con-1' },
+      data: { cerradoEn: expect.any(Date) },
+    })
+    expect((await import('@/lib/prisma')).prisma.auditLog.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ accion: 'CERRAR', entidadId: 'con-1' }),
+      }),
+    )
+  })
+
+  it('rechaza cerrar un concurso todavía abierto', async () => {
+    mockFindUnique.mockResolvedValueOnce({
+      id: 'con-1',
+      fechaCierre: new Date(Date.now() + 60_000),
+      cerradoEn: null,
+    })
+
+    await expect(cerrarConcurso('con-1')).resolves.toEqual({ error: expect.stringContaining('fecha de cierre') })
+    expect(mockUpdate).not.toHaveBeenCalled()
+  })
+
+  it('rechaza cerrar un concurso ya cerrado o inexistente', async () => {
+    mockFindUnique.mockResolvedValueOnce({ id: 'con-1', fechaCierre: new Date(0), cerradoEn: new Date() })
+    await expect(cerrarConcurso('con-1')).resolves.toEqual({ error: expect.stringContaining('ya está cerrado') })
+
+    mockFindUnique.mockResolvedValueOnce(null)
+    await expect(cerrarConcurso('missing')).resolves.toEqual({ error: expect.stringContaining('no existe') })
+  })
+
+  it('requires an administrator for closure', async () => {
+    mockRequireAdmin.mockRejectedValueOnce(new Error('not admin'))
+    await expect(cerrarConcurso('con-1')).rejects.toThrow('not admin')
+    expect(mockFindUnique).not.toHaveBeenCalled()
+  })
+
+  it('toggles public documents only for closed contests and increments the version', async () => {
+    mockFindUnique
+      .mockResolvedValueOnce({ id: 'con-1', cerradoEn: new Date(), documentosPublicos: false, documentosPublicosVersion: 3 })
+      .mockResolvedValueOnce({ id: 'con-1', cerradoEn: new Date(), documentosPublicos: true, documentosPublicosVersion: 4 })
+
+    await habilitarDocumentosPublicos('con-1')
+    await inhabilitarDocumentosPublicos('con-1')
+
+    expect(mockUpdate).toHaveBeenNthCalledWith(1, {
+      where: { id: 'con-1' },
+      data: { documentosPublicos: true, documentosPublicosVersion: { increment: 1 } },
+    })
+    expect(mockUpdate).toHaveBeenNthCalledWith(2, {
+      where: { id: 'con-1' },
+      data: { documentosPublicos: false, documentosPublicosVersion: { increment: 1 } },
+    })
+  })
 })
 
 describe('createConcurso', () => {

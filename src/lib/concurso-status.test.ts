@@ -29,6 +29,16 @@ describe('isConcursoActivo', () => {
     expect(isConcursoActivo({ fechaApertura: future(60), fechaCierre: future(120) })).toBe(false)
     expect(isConcursoActivo({ fechaApertura: past(120), fechaCierre: past(60) })).toBe(false)
   })
+
+  it('returns false when the contest was manually closed', () => {
+    expect(
+      isConcursoActivo({
+        fechaApertura: past(60),
+        fechaCierre: future(60),
+        cerradoEn: new Date(),
+      }),
+    ).toBe(false)
+  })
 })
 
 describe('getConcursoEstado con reloj fijo', () => {

@@ -62,6 +62,9 @@ export const ETIQUETAS_ACCION: Record<string, string> = {
   QUITAR_RESOLUCION: 'Resolución quitada',
   PUBLICAR: 'Resultado publicado',
   DESPUBLICAR: 'Resultado despublicado',
+  CERRAR: 'Concurso cerrado',
+  HABILITAR_DOCUMENTOS_PUBLICOS: 'Documentos públicos habilitados',
+  INHABILITAR_DOCUMENTOS_PUBLICOS: 'Documentos públicos inhabilitados',
   AGREGAR_ADMIN: 'Admin agregado',
   QUITAR_ADMIN: 'Admin quitado',
 }

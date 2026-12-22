@@ -281,3 +281,67 @@ export async function deleteConcurso(id: string): Promise<ConcursoActionResult> 
   })
   revalidatePath('/admin/concursos')
 }
+
+export async function cerrarConcurso(id: string): Promise<ConcursoActionResult> {
+  const actor = actorDeSesion(await requireAdmin())
+  const concurso = await prisma.concurso.findUnique({
+    where: { id },
+    select: { fechaCierre: true, cerradoEn: true },
+  })
+
+  if (!concurso) return { error: 'El concurso no existe' }
+  if (concurso.cerradoEn) return { error: 'El concurso ya está cerrado' }
+  if (new Date() <= concurso.fechaCierre) {
+    return { error: 'El concurso todavía no alcanzó la fecha de cierre' }
+  }
+
+  await prisma.concurso.update({
+    where: { id },
+    data: { cerradoEn: new Date() },
+  })
+  await registrarAuditoria({
+    accion: 'CERRAR',
+    entidad: 'Concurso',
+    entidadId: id,
+    resumen: 'Cierre manual del llamado',
+    actor,
+  })
+  revalidatePath('/admin/concursos')
+  revalidatePath('/')
+}
+
+async function cambiarVisibilidadDocumentos(
+  id: string,
+  documentosPublicos: boolean,
+): Promise<ConcursoActionResult> {
+  const actor = actorDeSesion(await requireAdmin())
+  const concurso = await prisma.concurso.findUnique({
+    where: { id },
+    select: { cerradoEn: true },
+  })
+
+  if (!concurso) return { error: 'El concurso no existe' }
+  if (!concurso.cerradoEn) return { error: 'Solo se pueden publicar documentos de un concurso cerrado' }
+
+  await prisma.concurso.update({
+    where: { id },
+    data: { documentosPublicos, documentosPublicosVersion: { increment: 1 } },
+  })
+  await registrarAuditoria({
+    accion: documentosPublicos ? 'HABILITAR_DOCUMENTOS_PUBLICOS' : 'INHABILITAR_DOCUMENTOS_PUBLICOS',
+    entidad: 'Concurso',
+    entidadId: id,
+    resumen: documentosPublicos ? 'Documentos públicos habilitados' : 'Documentos públicos inhabilitados',
+    actor,
+  })
+  revalidatePath('/admin/concursos')
+  revalidatePath('/')
+}
+
+export async function habilitarDocumentosPublicos(id: string): Promise<ConcursoActionResult> {
+  return cambiarVisibilidadDocumentos(id, true)
+}
+
+export async function inhabilitarDocumentosPublicos(id: string): Promise<ConcursoActionResult> {
+  return cambiarVisibilidadDocumentos(id, false)
+}
