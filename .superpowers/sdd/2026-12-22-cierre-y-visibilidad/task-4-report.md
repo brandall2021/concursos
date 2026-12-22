@@ -35,3 +35,18 @@ The test runner emits the existing Vite `configLoader: 'native'` deprecation war
 ## Notes
 
 The repository's Vitest setup uses the Node environment and has no component/browser test harness, so the UI behavior was verified through TypeScript/build checks and the existing server-action/public-route test suite.
+
+## Fix follow-up
+
+- Corrected closed applicant rendering so non-ADMIN users see no document upload/replacement controls.
+- Closed ADMIN panels still show only existing public PDF links when `documentosPublicos` is enabled; with visibility disabled, no document control renders.
+- Open-contest document controls are unchanged.
+- Root cause: the previous closed-state conditional rendered `DocumentoUpload` for every case that was not an ADMIN public-link case.
+
+### Fix verification
+
+- `npm test`: **25 test files, 197 tests passed**
+- `npx tsc --noEmit`: passed
+- `DATABASE_URL='postgresql://user:pass@localhost:5432/test' npm run build`: passed
+- `DATABASE_URL='postgresql://user:pass@localhost:5432/test' npx prisma validate`: passed
+- `git diff --check`: passed

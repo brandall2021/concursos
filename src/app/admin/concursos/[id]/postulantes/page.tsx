@@ -119,32 +119,41 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex flex-wrap gap-1.5">
-                      {(concurso.cargo === 'JTP'
-                        ? ([...CAMPOS, 'formularioJtp'] as CampoDocumentoAuxiliar[])
-                        : CAMPOS).map((campo) => (
-                           cerrado && session.user?.role === 'ADMIN' ? (
-                             (concurso.documentosPublicos && postulante[`${campo === 'dniArchivo' ? 'dniPath' : `${campo}Path`}` as keyof typeof postulante]) && (
-                               <a
-                                 key={campo}
-                                 href={urlDocumentoPublico(baseUrl, concurso.id, postulante.id, campo, concurso.documentosPublicosVersion)}
-                                 target="_blank"
-                                 rel="noopener noreferrer"
-                                 className="rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-                                 title={NOMBRES_DOCUMENTO[campo]}
-                               >
-                                 {CAMPOS_LABEL[campo]} · PDF público
-                               </a>
-                             )
-                           ) : (
-                             <DocumentoUpload
-                               key={campo}
-                               postulanteId={postulante.id}
-                               campo={campo}
-                               label={CAMPOS_LABEL[campo]}
-                               href={`/api/admin/postulantes/${postulante.id}/documentos/${campo}`}
-                             />
-                           )
-                           ))}
+                        {(concurso.cargo === 'JTP'
+                          ? ([...CAMPOS, 'formularioJtp'] as CampoDocumentoAuxiliar[])
+                          : CAMPOS).map((campo) => {
+                            const path = `${campo === 'dniArchivo' ? 'dniPath' : `${campo}Path`}` as keyof typeof postulante
+                            const tieneDocumento = Boolean(postulante[path])
+
+                            if (!cerrado) {
+                              return (
+                                <DocumentoUpload
+                                  key={campo}
+                                  postulanteId={postulante.id}
+                                  campo={campo}
+                                  label={CAMPOS_LABEL[campo]}
+                                  href={`/api/admin/postulantes/${postulante.id}/documentos/${campo}`}
+                                />
+                              )
+                            }
+
+                            if (session.user?.role !== 'ADMIN' || !concurso.documentosPublicos || !tieneDocumento) {
+                              return null
+                            }
+
+                            return (
+                              <a
+                                key={campo}
+                                href={urlDocumentoPublico(baseUrl, concurso.id, postulante.id, campo, concurso.documentosPublicosVersion)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                                title={NOMBRES_DOCUMENTO[campo]}
+                              >
+                                {CAMPOS_LABEL[campo]} · PDF público
+                              </a>
+                            )
+                          })}
                            {!cerrado && session.user?.role === 'ADMIN' && (
                              <DeletePostulanteButton postulanteId={postulante.id} />
                            )}
