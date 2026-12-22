@@ -1,6 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { requireUser } from '@/lib/guards'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { ExportButtons } from '@/components/ExportButtons'
 import { ObservacionEditor } from '@/components/ObservacionEditor'
 import { DocumentoUpload } from '@/components/DocumentoUpload'
@@ -15,6 +15,7 @@ import { EnviarJuradosButton } from '@/components/EnviarJuradosButton'
 import { ConcursoCierreVisibilidad } from '@/components/ConcursoCierreVisibilidad'
 import { NOMBRES_DOCUMENTO } from '@/lib/documentos'
 import { urlDocumentoPublico } from '@/lib/enlaces-publicos'
+import { CopiarVinculoButton } from '@/components/CopiarVinculoButton'
 
 const CAMPOS: CampoDocumento[] = ['solicitud', 'dniArchivo', 'cv', 'antecedentes']
 
@@ -35,6 +36,7 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
   })
   if (!concurso) notFound()
   const cerrado = Boolean(concurso.cerradoEn)
+  if (cerrado && session.user?.role !== 'ADMIN') redirect('/admin/concursos')
   const baseUrl = process.env.AUTH_URL ?? 'http://localhost:3000'
 
   return (
@@ -141,17 +143,26 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
                               return null
                             }
 
+                            const enlace = urlDocumentoPublico(
+                              baseUrl,
+                              concurso.id,
+                              postulante.id,
+                              campo,
+                              concurso.documentosPublicosVersion
+                            )
                             return (
-                              <a
-                                key={campo}
-                                href={urlDocumentoPublico(baseUrl, concurso.id, postulante.id, campo, concurso.documentosPublicosVersion)}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
-                                title={NOMBRES_DOCUMENTO[campo]}
-                              >
-                                {CAMPOS_LABEL[campo]} · PDF público
-                              </a>
+                              <span key={campo} className="inline-flex items-center gap-1">
+                                <a
+                                  href={enlace}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                                  title={NOMBRES_DOCUMENTO[campo]}
+                                >
+                                  {CAMPOS_LABEL[campo]} · PDF público
+                                </a>
+                                <CopiarVinculoButton href={enlace} />
+                              </span>
                             )
                           })}
                            {!cerrado && session.user?.role === 'ADMIN' && (

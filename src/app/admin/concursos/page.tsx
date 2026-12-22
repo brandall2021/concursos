@@ -181,9 +181,11 @@ export default async function AdminConcursosPage({
                       {concurso._count.postulantes} postulante{concurso._count.postulantes !== 1 ? 's' : ''}
                     </p>
                     <div className="flex flex-wrap justify-start gap-2 lg:justify-end">
-                      <Link href={`/admin/concursos/${concurso.id}/postulantes`} className={buttonClassName('secondary')}>
-                        Postulantes
-                      </Link>
+                      {(!cerrado || session.user?.role === 'ADMIN') && (
+                        <Link href={`/admin/concursos/${concurso.id}/postulantes`} className={buttonClassName('secondary')}>
+                          Postulantes
+                        </Link>
+                      )}
                       {session.user?.role === 'ADMIN' && !concurso.cerradoEn && (
                         <>
                           <Link href={`/admin/concursos/${concurso.id}/editar`} className={buttonClassName('secondary')}>

@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { requireUser } from '@/lib/guards'
 import { updateConcurso } from '@/actions/concursos'
 import { ConcursoForm } from '@/components/ConcursoForm'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import Link from 'next/link'
 import { aFechaHoraLocalArg } from '@/lib/fecha'
 import { ConcursoCierreVisibilidad } from '@/components/ConcursoCierreVisibilidad'
@@ -15,6 +15,7 @@ export default async function EditarConcursoPage({ params }: { params: Promise<{
     include: { jurados: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] } },
   })
   if (!concurso) notFound()
+  if (concurso.cerradoEn && session.user?.role !== 'ADMIN') redirect('/admin/concursos')
 
   const action = updateConcurso.bind(null, concurso.id)
 
