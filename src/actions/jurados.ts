@@ -6,7 +6,6 @@ import { requireAdmin } from '@/lib/guards'
 import { smtpConfigurado } from '@/lib/email'
 import { enviarCorreoJurados } from '@/lib/jurados-email'
 import { prisma } from '@/lib/prisma'
-import { getConcursoEstado, isConcursoActivo } from '@/lib/concurso-status'
 import { VIGENCIA_JURADOS_MS } from '@/lib/enlaces-jurados'
 import crypto from 'node:crypto'
 
@@ -47,7 +46,7 @@ export async function enviarPostulacionesAJurados(concursoId: string): Promise<E
   })
 
   if (!concurso) return { error: 'El concurso no existe' }
-  if (isConcursoActivo(concurso) || getConcursoEstado(concurso) !== 'cerrado') {
+  if (!concurso.cerradoEn) {
     return { error: 'Solo se pueden enviar postulaciones de un concurso cerrado' }
   }
   if (concurso.postulantes.length === 0) return { error: 'El concurso no tiene postulantes' }

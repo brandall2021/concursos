@@ -30,9 +30,12 @@ export async function actualizarObservacion(
 
   const postulante = await prisma.postulante.findUnique({
     where: { id: postulanteId },
-    select: { id: true, concursoId: true },
+    select: { id: true, concursoId: true, concurso: { select: { cerradoEn: true } } },
   })
   if (!postulante) return { success: false, error: 'El postulante no existe' }
+  if (postulante.concurso.cerradoEn) {
+    return { success: false, error: 'No se pueden modificar observaciones de un concurso cerrado' }
+  }
 
   await prisma.postulante.update({
     where: { id: postulanteId },

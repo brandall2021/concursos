@@ -188,9 +188,10 @@ export async function updateConcurso(id: string, formData: FormData): Promise<Co
 
   const concurso = await prisma.concurso.findUnique({
     where: { id },
-    select: { id: true, resolucionPath: true },
+    select: { id: true, cerradoEn: true, resolucionPath: true },
   })
   if (!concurso) return { error: 'El concurso no existe' }
+  if (concurso.cerradoEn) return { error: 'No se puede modificar un concurso cerrado' }
 
   const resolucion = await validarResolucionPdf(formData.get('resolucion'))
   if (!resolucion.ok) return { error: resolucion.error }
@@ -246,12 +247,14 @@ export async function deleteConcurso(id: string): Promise<ConcursoActionResult> 
   const concurso = await prisma.concurso.findUnique({
     where: { id },
     select: {
+      cerradoEn: true,
       resolucionPath: true,
       resultadoPath: true,
       postulantes: { select: { id: true, solicitudPath: true, dniPath: true, cvPath: true, antecedentesPath: true } },
     },
   })
   if (!concurso) return
+  if (concurso.cerradoEn) return { error: 'No se puede borrar un concurso cerrado' }
 
   // El resultado publicado se sirve desde /api/concursos/[id]/resultado; al borrar el llamado la fila
   // y el PDF tienen que irse juntos, si no queda un documento huérfano en el volumen.

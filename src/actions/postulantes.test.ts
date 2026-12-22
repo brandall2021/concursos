@@ -21,6 +21,7 @@ vi.mock('next/headers', () => ({
 }))
 vi.mock('@/lib/guards', () => ({
   requireAdmin: vi.fn().mockResolvedValue({ user: { id: 'admin-1', role: 'ADMIN' } }),
+  requireUser: vi.fn().mockResolvedValue({ user: { id: 'admin-1', role: 'ADMIN' } }),
 }))
 
 vi.mock('@/lib/prisma', () => ({
@@ -54,7 +55,7 @@ vi.mock('@/lib/uploads', async () => {
   }
 })
 
-import { inscribirPostulante } from './postulantes'
+import { borrarPostulante, inscribirPostulante } from './postulantes'
 import { isConcursoActivo } from '@/lib/concurso-status'
 
 const pdf = (size = 100) =>
@@ -165,6 +166,16 @@ describe('inscribirPostulante', () => {
     expect(result).toEqual({ success: false, error: expect.stringContaining('no está disponible') })
   })
 
+  it('rejects inscription after the contest is explicitly closed', async () => {
+    mockFindUniqueConcurso.mockResolvedValueOnce({ id: 'con-1', cerradoEn: new Date() })
+    vi.mocked(isConcursoActivo).mockReturnValueOnce(true)
+
+    const result = await inscribirPostulante(makeFormData())
+
+    expect(result).toEqual({ success: false, error: expect.stringContaining('cerrada') })
+    expect(mockCreate).not.toHaveBeenCalled()
+  })
+
   it('does not reveal whether the DNI was already registered', async () => {
     mockFindUniqueConcurso.mockResolvedValueOnce({ id: 'con-1' })
     mockFindUniquePostulante.mockResolvedValueOnce({ id: 'existing' })
@@ -213,5 +224,23 @@ describe('inscribirPostulante', () => {
     expect(mockDelete).toHaveBeenCalledWith({
       where: { id: expect.stringMatching(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/) },
     })
+  })
+})
+
+describe('borrarPostulante', () => {
+  it('rejects deleting an applicant from an explicitly closed contest', async () => {
+    mockFindUniquePostulante.mockResolvedValueOnce({
+      id: 'p-1',
+      concursoId: 'con-1',
+      codigoInscripcion: 'ABCDE',
+      apellidos: 'Pérez',
+      nombres: 'Ana',
+      concurso: { cerradoEn: new Date() },
+    })
+
+    await expect(borrarPostulante('p-1')).resolves.toEqual({
+      error: expect.stringContaining('cerrado'),
+    })
+    expect(mockDelete).not.toHaveBeenCalled()
   })
 })

@@ -28,9 +28,12 @@ export async function subirDocumentoPostulante(
 
   const postulante = await prisma.postulante.findUnique({
     where: { id: postulanteId },
-    select: { concursoId: true, concurso: { select: { cargo: true } } },
+    select: { concursoId: true, concurso: { select: { cargo: true, cerradoEn: true } } },
   })
   if (!postulante) return { ok: false, error: 'Postulante inexistente' }
+  if (postulante.concurso.cerradoEn) {
+    return { ok: false, error: 'No se pueden subir o reemplazar documentos de un concurso cerrado' }
+  }
   if (campo === 'formularioJtp' && postulante.concurso.cargo !== 'JTP') {
     return { ok: false, error: 'Documento no válido para este concurso' }
   }

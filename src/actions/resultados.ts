@@ -28,7 +28,14 @@ export async function publicarResultado(
 
   const concurso = await prisma.concurso.findUnique({
     where: { id: concursoId },
-    select: { id: true, numeroExpediente: true, fechaApertura: true, fechaCierre: true, resultadoPath: true },
+    select: {
+      id: true,
+      numeroExpediente: true,
+      fechaApertura: true,
+      fechaCierre: true,
+      cerradoEn: true,
+      resultadoPath: true,
+    },
   })
   if (!concurso) return { success: false, error: SIN_CONCURSO }
 

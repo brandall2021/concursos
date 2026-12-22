@@ -38,7 +38,7 @@ function archivo(nombre: string, bytes: number): File {
 describe('subirDocumentoPostulante', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockFindUnique.mockResolvedValue({ concursoId: 'concurso-1' })
+    mockFindUnique.mockResolvedValue({ concursoId: 'concurso-1', concurso: { cargo: 'Titular', cerradoEn: null } })
     mockGuardarPdf.mockResolvedValue(undefined)
   })
 
@@ -57,6 +57,23 @@ describe('subirDocumentoPostulante', () => {
     fd.set('campo', 'cv')
     fd.set('archivo', archivo('a.pdf', 10))
     expect((await subirDocumentoPostulante(fd)).ok).toBe(false)
+    expect(mockGuardarPdf).not.toHaveBeenCalled()
+  })
+
+  it('rechaza subir o reemplazar documentos de un concurso cerrado', async () => {
+    mockFindUnique.mockResolvedValueOnce({
+      concursoId: 'concurso-1',
+      concurso: { cargo: 'Titular', cerradoEn: new Date() },
+    })
+    const fd = new FormData()
+    fd.set('postulanteId', 'p1')
+    fd.set('campo', 'cv')
+    fd.set('archivo', archivo('a.pdf', 10))
+
+    expect(await subirDocumentoPostulante(fd)).toEqual({
+      ok: false,
+      error: expect.stringContaining('cerrado'),
+    })
     expect(mockGuardarPdf).not.toHaveBeenCalled()
   })
 

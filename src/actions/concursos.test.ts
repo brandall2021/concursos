@@ -58,7 +58,7 @@ vi.mock('@/lib/uploads', async () => {
   }
 })
 
-import { cerrarConcurso, createConcurso, habilitarDocumentosPublicos, inhabilitarDocumentosPublicos, updateConcurso } from './concursos'
+ import { cerrarConcurso, createConcurso, deleteConcurso, habilitarDocumentosPublicos, inhabilitarDocumentosPublicos, updateConcurso } from './concursos'
 
 const pdf = (nombre = 'resolucion.pdf') =>
   ({
@@ -242,6 +242,15 @@ describe('createConcurso', () => {
 })
 
 describe('updateConcurso', () => {
+  it('rechaza modificar un concurso cerrado antes de iniciar la transacción', async () => {
+    mockFindUnique.mockResolvedValueOnce({ id: 'con-1', cerradoEn: new Date(), resolucionPath: null })
+
+    await expect(updateConcurso('con-1', makeFormData())).resolves.toEqual({
+      error: expect.stringContaining('cerrado'),
+    })
+    expect(mockTransaction).not.toHaveBeenCalled()
+  })
+
   it('reemplaza el PDF y borra la version anterior', async () => {
     await updateConcurso('con-1', makeFormData({ resolucion: pdf('nueva.pdf') }))
     expect(mockGuardarPdf).toHaveBeenCalledTimes(1)
@@ -288,5 +297,17 @@ describe('updateConcurso', () => {
       error: expect.stringContaining('no existe'),
     })
     expect(mockGuardarPdf).not.toHaveBeenCalled()
+  })
+})
+
+describe('deleteConcurso', () => {
+  it('rechaza borrar un concurso cerrado antes de limpiar archivos', async () => {
+    mockFindUnique.mockResolvedValueOnce({ cerradoEn: new Date(), resolucionPath: null, resultadoPath: null, postulantes: [] })
+
+    await expect(deleteConcurso('con-1')).resolves.toEqual({
+      error: expect.stringContaining('cerrado'),
+    })
+    expect(mockDelete).not.toHaveBeenCalled()
+    expect(mockBorrarPdf).not.toHaveBeenCalled()
   })
 })

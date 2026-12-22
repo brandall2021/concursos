@@ -40,6 +40,7 @@ const concurso = {
   dedicacion: 'Simple',
   fechaApertura: new Date('2026-01-01T00:00:00Z'),
   fechaCierre: new Date('2026-01-02T00:00:00Z'),
+  cerradoEn: new Date('2026-01-03T00:00:00Z'),
   jurados: [
     { nombre: 'Ada', apellido: 'Lovelace', email: 'ada@example.test' },
     { nombre: 'Grace', apellido: 'Hopper', email: 'grace@example.test' },
@@ -77,13 +78,22 @@ describe('enviarPostulacionesAJurados', () => {
 
   it.each([
     ['sin concurso', null, 'no existe'],
-    ['concurso abierto', { ...concurso, fechaCierre: new Date('2999-01-01T00:00:00Z') }, 'cerrado'],
+    ['concurso abierto', { ...concurso, cerradoEn: null, fechaCierre: new Date('2999-01-01T00:00:00Z') }, 'cerrado'],
     ['sin postulantes', { ...concurso, postulantes: [] }, 'postulantes'],
     ['sin tres jurados', { ...concurso, jurados: concurso.jurados.slice(0, 2) }, 'tres jurados'],
   ])('rechaza %s', async (_nombre, valor, error) => {
     mockFindUnique.mockResolvedValueOnce(valor)
     const resultado = await enviarPostulacionesAJurados('concurso-1')
     expect(resultado).toEqual({ error: expect.stringContaining(error) })
+    expect(mockEnviar).not.toHaveBeenCalled()
+  })
+
+  it('rechaza un concurso vencido que no fue cerrado explícitamente', async () => {
+    mockFindUnique.mockResolvedValueOnce({ ...concurso, cerradoEn: null })
+
+    const resultado = await enviarPostulacionesAJurados('concurso-1')
+
+    expect(resultado).toEqual({ error: expect.stringContaining('cerrado') })
     expect(mockEnviar).not.toHaveBeenCalled()
   })
 

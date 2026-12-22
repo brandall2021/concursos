@@ -23,7 +23,7 @@ import { revalidatePath } from 'next/cache'
 beforeEach(() => {
   vi.clearAllMocks()
   mockRequireAdmin.mockResolvedValue({ user: { id: 'u-1', role: 'ADMIN' } })
-  mockFindUnique.mockResolvedValue({ id: 'p-1', concursoId: 'con-1' })
+  mockFindUnique.mockResolvedValue({ id: 'p-1', concursoId: 'con-1', concurso: { cerradoEn: null } })
   mockUpdate.mockResolvedValue({})
 })
 
@@ -59,6 +59,19 @@ describe('actualizarObservacion', () => {
     mockFindUnique.mockResolvedValueOnce(null)
     const resultado = await actualizarObservacion('p-fantasma', 'hola')
     expect(resultado).toEqual({ success: false, error: expect.stringContaining('no existe') })
+    expect(mockUpdate).not.toHaveBeenCalled()
+  })
+
+  it('rechaza actualizar una observacion de un concurso cerrado', async () => {
+    mockFindUnique.mockResolvedValueOnce({
+      id: 'p-1',
+      concursoId: 'con-1',
+      concurso: { cerradoEn: new Date() },
+    })
+
+    const resultado = await actualizarObservacion('p-1', 'hola')
+
+    expect(resultado).toEqual({ success: false, error: expect.stringContaining('cerrado') })
     expect(mockUpdate).not.toHaveBeenCalled()
   })
 

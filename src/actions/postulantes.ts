@@ -75,6 +75,10 @@ export async function inscribirPostulante(formData: FormData): Promise<Postulant
     return { success: false, error: 'Concurso no encontrado' }
   }
 
+  if (concurso.cerradoEn) {
+    return { success: false, error: 'La inscripción para este concurso está cerrada' }
+  }
+
   if (!isConcursoActivo(concurso)) {
     return { success: false, error: 'La inscripción para este concurso no está disponible' }
   }
@@ -198,9 +202,11 @@ export async function borrarPostulante(postulanteId: string): Promise<BorrarPost
       codigoInscripcion: true,
       apellidos: true,
       nombres: true,
+      concurso: { select: { cerradoEn: true } },
     },
   })
   if (!postulante) return { error: 'La postulación no existe' }
+  if (postulante.concurso.cerradoEn) return { error: 'No se puede borrar una postulación de un concurso cerrado' }
 
   await prisma.postulante.delete({ where: { id: postulanteId } })
   await eliminarCarpetaPostulante(postulanteId).catch((error) => {

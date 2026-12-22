@@ -36,9 +36,10 @@ export function nombreDescargaResultado(numeroExpediente: string): string {
 }
 
 export function sePuedePublicarResultado(
-  concurso: { fechaApertura: Date; fechaCierre: Date },
+  concurso: { fechaApertura: Date; fechaCierre: Date; cerradoEn?: Date | null },
   now: Date = new Date()
 ): boolean {
+  if (concurso.cerradoEn) return true
   return getConcursoEstado(concurso, now) === 'cerrado'
 }
 

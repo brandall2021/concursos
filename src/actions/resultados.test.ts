@@ -80,6 +80,18 @@ describe('publicarResultado', () => {
     expect(mockUpdate).not.toHaveBeenCalled()
   })
 
+  it('permite publicar el resultado si el cierre persistido ya fue realizado', async () => {
+    mockFindUnique.mockResolvedValueOnce({
+      ...CERRADO,
+      cerradoEn: new Date('2026-01-15'),
+      fechaCierre: new Date('2099-02-01'),
+    })
+
+    expect(await publicarResultado('con-1', formulario())).toEqual({ success: true })
+    expect(mockGuardarPdf).toHaveBeenCalled()
+    expect(mockUpdate).toHaveBeenCalled()
+  })
+
   it('no deja archivo en disco si el PDF no pasa la validacion', async () => {
     const resultado = await publicarResultado('con-1', formulario(new File(['trampa'], 'falso.pdf', { type: 'application/pdf' })))
     expect(resultado).toEqual({ success: false, error: expect.stringContaining('no es un PDF válido') })
