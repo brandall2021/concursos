@@ -9,9 +9,11 @@ const LARGO_MAX = 2000
 export function ObservacionEditor({
   postulanteId,
   observacion,
+  disabled = false,
 }: {
   postulanteId: string
   observacion: string | null
+  disabled?: boolean
 }) {
   const [editando, setEditando] = useState(false)
   const [texto, setTexto] = useState(observacion ?? '')
@@ -41,7 +43,7 @@ export function ObservacionEditor({
         <p className="whitespace-pre-line break-words text-sm text-gray-700">
           {observacion || <span className="text-gray-400">Sin observación</span>}
         </p>
-        <button
+        {!disabled && <button
           type="button"
           onClick={() => {
             setTexto(observacion ?? '')
@@ -51,7 +53,7 @@ export function ObservacionEditor({
           className="mt-1 text-xs font-semibold text-face-red hover:underline"
         >
           {observacion ? 'Editar' : 'Agregar observación'}
-        </button>
+        </button>}
       </div>
     )
   }

@@ -10,6 +10,7 @@ import { CARGO_LABELS, CARGOS, claseFilaConcurso, getConcursoEstado } from '@/li
 import { ResultadoPublicado } from '@/components/ResultadoPublicado'
 import { fechaArg, fechaHoraArg } from '@/lib/fecha'
 import { Prisma } from '@prisma/client'
+import { ConcursoCierreVisibilidad } from '@/components/ConcursoCierreVisibilidad'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -48,7 +49,7 @@ export default async function AdminConcursosPage({
 }: {
   searchParams: SearchParams
 }) {
-  await requireUser()
+  const session = await requireUser()
   const sp = await searchParams
   const q = primer(sp.q)
   const catedra = primer(sp.catedra)
@@ -103,9 +104,11 @@ export default async function AdminConcursosPage({
           <h1 className="mt-1 text-2xl font-bold text-face-blue">Llamados a concurso</h1>
           <p className="mt-1 text-sm text-gray-500">Administrá aperturas, cierres y postulantes.</p>
         </div>
-        <Link href="/admin/concursos/nueva" className={buttonClassName()}>
-          Nuevo llamado
-        </Link>
+         {session.user?.role === 'ADMIN' && (
+           <Link href="/admin/concursos/nueva" className={buttonClassName()}>
+             Nuevo llamado
+           </Link>
+         )}
       </header>
 
       <Suspense
@@ -168,6 +171,11 @@ export default async function AdminConcursosPage({
                     </div>
                     <div>
                       <ConcursoStatusBadge fechaApertura={concurso.fechaApertura} fechaCierre={concurso.fechaCierre} />
+                      {concurso.cerradoEn && (
+                        <p className="mt-1 text-xs font-semibold text-gray-700">
+                          Cerrado manualmente el {fechaHoraArg(concurso.cerradoEn)}
+                        </p>
+                      )}
                     </div>
                     <p className="text-sm font-semibold text-gray-800">
                       {concurso._count.postulantes} postulante{concurso._count.postulantes !== 1 ? 's' : ''}
@@ -176,14 +184,26 @@ export default async function AdminConcursosPage({
                       <Link href={`/admin/concursos/${concurso.id}/postulantes`} className={buttonClassName('secondary')}>
                         Postulantes
                       </Link>
-                      <Link href={`/admin/concursos/${concurso.id}/editar`} className={buttonClassName('secondary')}>
-                        Editar
-                      </Link>
-                      <DeleteConcursoButton
-                        id={concurso.id}
-                        nombre={`Expte. ${concurso.numeroExpediente}`}
-                        postulantesCount={concurso._count.postulantes}
-                      />
+                      {session.user?.role === 'ADMIN' && !concurso.cerradoEn && (
+                        <>
+                          <Link href={`/admin/concursos/${concurso.id}/editar`} className={buttonClassName('secondary')}>
+                            Editar
+                          </Link>
+                          <DeleteConcursoButton
+                            id={concurso.id}
+                            nombre={`Expte. ${concurso.numeroExpediente}`}
+                            postulantesCount={concurso._count.postulantes}
+                          />
+                        </>
+                      )}
+                      {session.user?.role === 'ADMIN' && (
+                        <ConcursoCierreVisibilidad
+                          concursoId={concurso.id}
+                          puedeCerrar={!concurso.cerradoEn && concurso.fechaCierre < now}
+                          cerrado={Boolean(concurso.cerradoEn)}
+                          documentosPublicos={concurso.documentosPublicos}
+                        />
+                      )}
                     </div>
                   </div>
 

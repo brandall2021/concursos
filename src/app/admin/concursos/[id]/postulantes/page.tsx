@@ -12,6 +12,9 @@ import { type CampoDocumento, type CampoDocumentoAuxiliar } from '@/lib/uploads'
 import { fechaHoraArg } from '@/lib/fecha'
 import Link from 'next/link'
 import { EnviarJuradosButton } from '@/components/EnviarJuradosButton'
+import { ConcursoCierreVisibilidad } from '@/components/ConcursoCierreVisibilidad'
+import { NOMBRES_DOCUMENTO } from '@/lib/documentos'
+import { urlDocumentoPublico } from '@/lib/enlaces-publicos'
 
 const CAMPOS: CampoDocumento[] = ['solicitud', 'dniArchivo', 'cv', 'antecedentes']
 
@@ -31,6 +34,8 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
     include: { postulantes: { orderBy: { fechaInscripcion: 'asc' } } },
   })
   if (!concurso) notFound()
+  const cerrado = Boolean(concurso.cerradoEn)
+  const baseUrl = process.env.AUTH_URL ?? 'http://localhost:3000'
 
   return (
     <div className="space-y-6">
@@ -45,11 +50,24 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
             </h1>
             <ConcursoStatusBadge fechaApertura={concurso.fechaApertura} fechaCierre={concurso.fechaCierre} />
           </div>
+          {cerrado && (
+            <p className="mt-2 text-sm font-semibold text-gray-700">
+              Concurso cerrado{concurso.cerradoEn ? ` el ${fechaHoraArg(concurso.cerradoEn)}` : ''}. Las modificaciones están bloqueadas.
+            </p>
+          )}
           <p className="mt-1 text-sm text-gray-500">
             {concurso.postulantes.length} postulante{concurso.postulantes.length !== 1 ? 's' : ''}
           </p>
         </div>
         <div className="flex flex-col gap-4 sm:items-end">
+          {session.user?.role === 'ADMIN' && (
+            <ConcursoCierreVisibilidad
+              concursoId={concurso.id}
+              puedeCerrar={!cerrado && concurso.fechaCierre < new Date()}
+              cerrado={cerrado}
+              documentosPublicos={concurso.documentosPublicos}
+            />
+          )}
           {session.user?.role === 'ADMIN' &&
             concurso.postulantes.length > 0 &&
             getConcursoEstado(concurso) === 'cerrado' && (
@@ -93,24 +111,43 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
                     <td className="px-5 py-3 text-gray-600">{postulante.email}</td>
                     <td className="px-5 py-3 text-gray-500">{fechaHoraArg(postulante.fechaInscripcion)}</td>
                     <td className="px-5 py-3 align-top">
-                      <ObservacionEditor postulanteId={postulante.id} observacion={postulante.observacion} />
+                       <ObservacionEditor
+                         postulanteId={postulante.id}
+                         observacion={postulante.observacion}
+                         disabled={cerrado}
+                       />
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex flex-wrap gap-1.5">
-                     {(concurso.cargo === 'JTP'
-                       ? (['dniArchivo', 'cv', 'antecedentes', 'formularioJtp'] as CampoDocumento[])
-                       : CAMPOS).map((campo) => (
-                          <DocumentoUpload
-                            key={campo}
-                            postulanteId={postulante.id}
-                            campo={campo}
-                            label={CAMPOS_LABEL[campo]}
-                            href={`/api/admin/postulantes/${postulante.id}/documentos/${campo}`}
-                          />
-                          ))}
-                          {session.user?.role === 'ADMIN' && (
-                            <DeletePostulanteButton postulanteId={postulante.id} />
-                          )}
+                      {(concurso.cargo === 'JTP'
+                        ? ([...CAMPOS, 'formularioJtp'] as CampoDocumentoAuxiliar[])
+                        : CAMPOS).map((campo) => (
+                           cerrado && session.user?.role === 'ADMIN' ? (
+                             (concurso.documentosPublicos && postulante[`${campo === 'dniArchivo' ? 'dniPath' : `${campo}Path`}` as keyof typeof postulante]) && (
+                               <a
+                                 key={campo}
+                                 href={urlDocumentoPublico(baseUrl, concurso.id, postulante.id, campo, concurso.documentosPublicosVersion)}
+                                 target="_blank"
+                                 rel="noopener noreferrer"
+                                 className="rounded border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                                 title={NOMBRES_DOCUMENTO[campo]}
+                               >
+                                 {CAMPOS_LABEL[campo]} · PDF público
+                               </a>
+                             )
+                           ) : (
+                             <DocumentoUpload
+                               key={campo}
+                               postulanteId={postulante.id}
+                               campo={campo}
+                               label={CAMPOS_LABEL[campo]}
+                               href={`/api/admin/postulantes/${postulante.id}/documentos/${campo}`}
+                             />
+                           )
+                           ))}
+                           {!cerrado && session.user?.role === 'ADMIN' && (
+                             <DeletePostulanteButton postulanteId={postulante.id} />
+                           )}
                        </div>
                     </td>
                   </tr>

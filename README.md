@@ -4,6 +4,7 @@ Aplicación web para la inscripción digital a concursos docentes (Profesores Ti
 
 - **Postulantes:** ven los llamados con inscripción abierta, seleccionan el concurso, completan sus datos, adjuntan la documentación (nota de inscripción, DNI, CV y respaldatoria de antecedentes) y aceptan las declaraciones juradas. Reciben un **ID de inscripción de 5 caracteres** y un comprobante PDF con código QR.
 - **Administradores (Departamento Concursos):** crean, editan y eliminan llamados —con la **resolución** que los crea adjunta—; consultan postulantes, les cargan **observaciones**, descargan la documentación o exportan a CSV/PDF, y **publican el resultado** de los concursos cerrados subiendo un PDF que queda enlazado en la página principal. Login con Google OAuth.
+- **Cierre y documentos públicos:** un administrador puede cerrar manualmente un llamado una vez pasada su fecha de cierre. El cierre bloquea nuevas inscripciones, edición, borrado, observaciones y cambios de documentos, pero mantiene disponible la publicación del resultado. Luego puede habilitar enlaces permanentes a los PDF desde el panel ADMIN.
 
 **Stack:** Next.js 16 (App Router, Turbopack) · React 19 · Prisma 5 · PostgreSQL · NextAuth v5 · Tailwind CSS v4 · pdfkit · qrcode · nodemailer · Vitest
 
@@ -134,6 +135,20 @@ Cuando un llamado cierra (`fechaCierre` en el pasado), el Departamento Concursos
 
 Columnas nuevas en `Concurso`: `resultadoPath`, `resultadoNombre` y `resultadoPublicadoEn` (migración `20261022000000_resultado_publicado_de_concurso`). No hay backfill: los llamados ya cerrados quedan sin publicación hasta que un admin la cargue.
 
+### Cierre y visibilidad pública de documentos
+
+El estado operativo de un llamado tiene tres etapas: próximo, inscripción abierta y cerrado. La fecha de cierre determina cuándo puede ejecutarse el cierre manual; `cerradoEn` es la marca persistente que bloquea las mutaciones. En un llamado cerrado todavía se puede cargar, reemplazar o quitar el resultado publicado.
+
+Desde `/admin/concursos`, un **ADMIN** puede:
+
+1. elegir **Cerrar concurso** después de `fechaCierre`;
+2. confirmar **Habilitar visibilidad**, o volver a **Inhabilitar visibilidad** más adelante;
+3. copiar los enlaces PDF individuales que aparecen en el panel de postulantes mientras la visibilidad está habilitada.
+
+Los enlaces de documentos públicos son credenciales bearer: cualquiera que obtenga un enlace puede descargar ese PDF, no vencen por tiempo mientras la visibilidad siga habilitada y no se muestran en la página pública ni se envían a jurados. Inhabilitar la visibilidad los revoca inmediatamente; también quedan revocados si cambia la versión de visibilidad. Esto es independiente de los enlaces de jurados, que duran 20 días y siguen su propio mecanismo de firma.
+
+Columnas de estado: `cerradoEn`, `documentosPublicos` y `documentosPublicosVersion`.
+
 
 ---
 
@@ -217,7 +232,7 @@ Abrir [http://localhost:3000](http://localhost:3000).
 
 Modelo de datos (Prisma + PostgreSQL):
 
-- **`Concurso`** — `numeroExpediente`, `cargo`, `dedicacion`, `disciplina?`, `area?`, `catedra?`, `asignatura?`, `fechaApertura`, `fechaCierre`, `resolucionPath?`, `resolucionNombre?`, y el resultado publicado (`resultadoPath?`, `resultadoNombre?`, `resultadoPublicadoEn?`). Los estados (abierto/cerrado/próximo) se calculan según las fechas.
+- **`Concurso`** — `numeroExpediente`, `cargo`, `dedicacion`, `disciplina?`, `area?`, `catedra?`, `asignatura?`, `fechaApertura`, `fechaCierre`, `cerradoEn?`, `documentosPublicos`, `documentosPublicosVersion`, `resolucionPath?`, `resolucionNombre?`, y el resultado publicado (`resultadoPath?`, `resultadoNombre?`, `resultadoPublicadoEn?`). Los estados (abierto/cerrado/próximo) se calculan según las fechas; `cerradoEn` bloquea las mutaciones.
 - **`Postulante`** — datos del postulante (`apellidos`, `nombres`, `dni`, `email`), las 4 rutas de archivo, `formularioJtpPath?` para llamados JTP, `fechaInscripcion`, `codigoInscripcion` y `observacion?` (nota interna del administrador, máx. 2000 caracteres). Restricción de unicidad `@@unique([dni, concursoId])`: un mismo DNI no puede inscribirse dos veces al mismo concurso.
 - **`User` / `Account` / `Session` / `VerificationToken`** — modelo estándar de NextAuth v5 (sesiones en base de datos).
 
