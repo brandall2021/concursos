@@ -30,10 +30,12 @@ export default async function HomePage() {
       select: {
         id: true,
         numeroExpediente: true,
-        cargo: true,
-        dedicacion: true,
-        disciplina: true,
-        asignatura: true,
+         cargo: true,
+         dedicacion: true,
+         disciplina: true,
+         area: true,
+         catedra: true,
+         asignatura: true,
         resultadoNombre: true,
         resultadoPublicadoEn: true,
       },
@@ -206,8 +208,15 @@ export default async function HomePage() {
                   Expte. {concurso.numeroExpediente} — {CARGO_LABELS[concurso.cargo] ?? concurso.cargo} (
                   {concurso.dedicacion})
                 </h3>
-                <p className="mt-1 truncate text-xs text-gray-500">
-                  {[concurso.disciplina, concurso.asignatura].filter(Boolean).join(' · ')}
+                <p className="mt-1 text-xs text-gray-500">
+                  {[
+                    concurso.disciplina,
+                    concurso.area ? `Área ${concurso.area}` : null,
+                    concurso.catedra ? `Cátedra ${concurso.catedra}` : null,
+                    concurso.asignatura,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs text-gray-500">
