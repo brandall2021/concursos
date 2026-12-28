@@ -18,8 +18,11 @@ como enlaces públicos portadores y revocarse inmediatamente desde el panel.
   permitido.
 - `documentosPublicos` y `documentosPublicosVersion` controlan la visibilidad.
   Cada cambio de visibilidad incrementa la versión.
-- Los enlaces públicos se muestran solo dentro del panel `ADMIN`, pero quien
-  posea el enlace puede abrirlo sin sesión.
+- Los enlaces públicos (documentos y botón «Copiar vínculo») se muestran a
+  todos los usuarios del panel (`ADMIN` y `USER`) en concursos cerrados con
+  visibilidad habilitada, pero quien posea el enlace puede abrirlo sin sesión.
+  El cierre, la habilitación/inhabilitación de visibilidad y las mutaciones
+  siguen siendo exclusivas de `ADMIN`.
 - Un enlace público contiene concurso, postulante, campo y versión, y se firma
   con HMAC. No expira por tiempo, pero deja de funcionar si la visibilidad se
   deshabilita o cambia la versión.

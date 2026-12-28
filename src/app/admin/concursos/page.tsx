@@ -11,6 +11,7 @@ import { ResultadoPublicado } from '@/components/ResultadoPublicado'
 import { fechaArg, fechaHoraArg } from '@/lib/fecha'
 import { Prisma } from '@prisma/client'
 import { ConcursoCierreVisibilidad } from '@/components/ConcursoCierreVisibilidad'
+import { puedeVerPostulantes } from '@/lib/documentos-visibilidad'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
@@ -181,7 +182,7 @@ export default async function AdminConcursosPage({
                       {concurso._count.postulantes} postulante{concurso._count.postulantes !== 1 ? 's' : ''}
                     </p>
                     <div className="flex flex-wrap justify-start gap-2 lg:justify-end">
-                      {(!cerrado || session.user?.role === 'ADMIN') && (
+                      {puedeVerPostulantes(cerrado, session.user?.role) && (
                         <Link href={`/admin/concursos/${concurso.id}/postulantes`} className={buttonClassName('secondary')}>
                           Postulantes
                         </Link>

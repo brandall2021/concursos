@@ -15,6 +15,7 @@ import { EnviarJuradosButton } from '@/components/EnviarJuradosButton'
 import { ConcursoCierreVisibilidad } from '@/components/ConcursoCierreVisibilidad'
 import { NOMBRES_DOCUMENTO } from '@/lib/documentos'
 import { urlDocumentoPublico } from '@/lib/enlaces-publicos'
+import { puedeVerDocumentosPublicos, puedeVerPostulantes } from '@/lib/documentos-visibilidad'
 import { CopiarVinculoButton } from '@/components/CopiarVinculoButton'
 
 const CAMPOS: CampoDocumento[] = ['solicitud', 'dniArchivo', 'cv', 'antecedentes']
@@ -35,8 +36,8 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
     include: { postulantes: { orderBy: { fechaInscripcion: 'asc' } } },
   })
   if (!concurso) notFound()
+  if (!puedeVerPostulantes(Boolean(concurso.cerradoEn), session.user?.role)) redirect('/admin/concursos')
   const cerrado = Boolean(concurso.cerradoEn)
-  if (cerrado && session.user?.role !== 'ADMIN') redirect('/admin/concursos')
   const baseUrl = process.env.AUTH_URL ?? 'http://localhost:3000'
 
   return (
@@ -139,7 +140,7 @@ export default async function PostulantesPage({ params }: { params: Promise<{ id
                               )
                             }
 
-                            if (session.user?.role !== 'ADMIN' || !concurso.documentosPublicos || !tieneDocumento) {
+                            if (!puedeVerDocumentosPublicos(concurso, session.user?.role, tieneDocumento)) {
                               return null
                             }
 
