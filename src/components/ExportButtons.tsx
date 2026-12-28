@@ -12,6 +12,9 @@ export function ExportButtons({ concursoId }: { concursoId: string }) {
       <a href={`${base}?format=pdf`} download>
         <span className={buttonClassName('secondary')}>PDF</span>
       </a>
+      <a href={`${base}?format=zip`} download>
+        <span className={buttonClassName('secondary')}>ZIP</span>
+      </a>
     </div>
   )
 }

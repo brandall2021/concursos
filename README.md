@@ -3,7 +3,7 @@
 Aplicación web para la inscripción digital a concursos docentes (Profesores Titulares, Asociados y Adjuntos) de la Universidad Nacional de Tucumán, conforme al Reglamento General de Concursos Docentes vigente (Resolución N°: RES - DGAC - 10801 / 2026).
 
 - **Postulantes:** ven los llamados con inscripción abierta, seleccionan el concurso, completan sus datos, adjuntan la documentación (nota de inscripción, DNI, CV y respaldatoria de antecedentes) y aceptan las declaraciones juradas. Reciben un **ID de inscripción de 5 caracteres** y un comprobante PDF con código QR.
-- **Administradores (Departamento Concursos):** crean, editan y eliminan llamados —con la **resolución** que los crea adjunta—; consultan postulantes, les cargan **observaciones**, descargan la documentación o exportan a CSV/PDF, y **publican el resultado** de los concursos cerrados subiendo un PDF que queda enlazado en la página principal. Login con Google OAuth.
+- **Administradores (Departamento Concursos):** crean, editan y eliminan llamados —con la **resolución** que los crea adjunta—; consultan postulantes, les cargan **observaciones**, descargan la documentación o exportan a CSV/PDF/ZIP, y **publican el resultado** de los concursos cerrados subiendo un PDF que queda enlazado en la página principal. Login con Google OAuth.
 - **Cierre y documentos públicos:** un administrador puede cerrar manualmente un llamado una vez pasada su fecha de cierre. El cierre bloquea nuevas inscripciones, edición, borrado, observaciones y cambios de documentos, pero mantiene disponible la publicación del resultado. Luego puede habilitar enlaces permanentes a los PDF desde el panel ADMIN.
 
 **Stack:** Next.js 16 (App Router, Turbopack) · React 19 · Prisma 5 · PostgreSQL · NextAuth v5 · Tailwind CSS v4 · pdfkit · qrcode · nodemailer · Vitest
@@ -99,6 +99,14 @@ Cada inscripción recibe un **código de 5 caracteres** (`codigoInscripcion`) ge
 El código aparece en cuatro lugares: la pantalla de confirmación, el encabezado del comprobante PDF, la primera línea del QR y la columna **ID** de la tabla de postulantes. Las búsquedas del panel siguen por nombre/DNI.
 
 La **observación** es una nota interna del Departamento Concursos: se edita desde la tabla de postulantes (`actualizarObservacion`, server action protegida por `requireAdmin`) y viaja en el export CSV y en el PDF, donde se imprime indentada debajo del postulante. No figura en el comprobante que descarga el interesado.
+
+## Exportación CSV, PDF y ZIP
+
+Desde la tabla de postulantes de un concurso, los botones **CSV**, **PDF** y **ZIP** descargan `/api/admin/concursos/:id/export?format=...` (accesible para `ADMIN` y `USER` del panel, con `Cache-Control: private, no-store`):
+
+- **CSV:** listado de postulantes con ID, apellidos, nombres, DNI, correo, fecha, observación y neutralización de prefijos de fórmula.
+- **PDF:** resumen del listado por expediente, cargo y dedicación.
+- **ZIP:** agrupa el CSV, el PDF resumen y `documentos/<ID-Apellido-Nombre>/<campo>.pdf` con todos los PDFs subidos por cada postulante (`solicitud`, `dniArchivo`, `cv`, `antecedentes` y `formularioJtp` para JTP). Se genera con `src/lib/zip.ts` (ZIP *store*, sin dependencias nuevas); si un archivo individual falta en disco o MinIO se omite esa entrada sin abortar el export.
 
 Desde la misma tabla, cada documento del postulante tiene además un botón de subida (⤒): el admin puede **reemplazar o cargar** el PDF de un campo en cualquier momento (`subirDocumentoPostulante`, con la misma validación de PDF y límites que la inscripción). La ruta en disco no cambia, así que sirve tanto para corregir un documento como para restaurar archivos perdidos en un redeploy sin volumen persistente.
 
@@ -469,7 +477,7 @@ src/
 │       ├── concursos/[id]/resultado/route.ts      # PDF de resultado publicado (acceso público)
 │       ├── concursos/[id]/resolucion/route.ts     # PDF de la resolución que crea el llamado
 │       └── admin/
-│           ├── concursos/[id]/export/route.ts    # Export CSV / PDF
+│           ├── concursos/[id]/export/route.ts    # Export CSV / PDF / ZIP
 │           └── postulantes/[id]/documentos/[campo]/route.ts  # Descarga de PDFs (auth)
 ├── actions/                                      # Server Actions
 │   ├── concursos.ts                              # create / update / delete
@@ -502,6 +510,7 @@ src/
     ├── comprobante-firma.ts                      # Firma HMAC de la URL pública del comprobante
     ├── rate-limit.ts                             # Ventana fija en memoria, por IP
     ├── http.ts                                   # Escape de CSV y nombres de archivo seguros
+    ├── zip.ts                                    # Escritor ZIP store (CSV + PDF + documentos)
     ├── resultados.ts                             # Validación, nombre y rutas del PDF de resultado
     ├── resoluciones.ts                           # Validación, nombre y rutas del PDF de resolución
     ├── email.ts                                  # Envío del comprobante por Gmail (nodemailer)
@@ -527,7 +536,7 @@ Toda la aplicación muestra y guarda las fechas en **hora de Argentina (UTC-3)**
 
 - `parsearFechaHoraArg` toma el `YYYY-MM-DDTHH:mm` del `datetime-local` **como hora argentina**. Antes ese texto se leía como la hora local del navegador, así que con el contenedor en UTC el mismo llamado se mostraba corrido 3 horas según dónde se lo mirara.
 - `aFechaHoraLocalArg` hace la conversión inversa para precargar el formulario de edición.
-- `fechaHoraArg` / `fechaArg` son los únicos formateadores: se los usa en la home, la inscripción, el comprobante, el QR, la grilla del panel, la tabla de usuarios y los exports CSV/PDF.
+- `fechaHoraArg` / `fechaArg` son los únicos formateadores: se los usa en la home, la inscripción, el comprobante, el QR, la grilla del panel, la tabla de usuarios y los exports CSV/PDF/ZIP.
 
 Argentina no cambia su hora desde 2009, así que el desplazamiento `-03:00` está fijo en el código en lugar de una base de datos de zonas horarias.
 
