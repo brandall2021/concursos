@@ -11,6 +11,8 @@ como enlaces públicos portadores y revocarse inmediatamente desde el panel.
 
 - `cerradoEn` persistido indica cierre manual; antes de esa marca no se permite
   la operación de cierre.
+- Todos los usuarios del panel (`ADMIN` y `USER`) pueden consultar concursos
+  cerrados, su ficha, postulantes, documentos habilitados y exportaciones.
 - Un concurso cerrado no admite editar datos, borrar el concurso, nuevas
   inscripciones, observaciones, reemplazo de documentos de postulantes ni
   cambios sobre sus postulaciones.
